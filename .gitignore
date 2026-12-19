@@ -1,3 +1,9 @@
+# Dependencies & env #
+######################
+node_modules/
+.env*.local
+.vercel
+
 # Compiled source #
 ###################
 *.com

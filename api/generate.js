@@ -1,69 +1,69 @@
-export default async function handler(request) {
-  if (request.method !== "POST") {
-    return new Response(JSON.stringify({ error: "Method not allowed" }), {
-      status: 405,
-      headers: { "Content-Type": "application/json" },
-    });
-  }
+import { generateImage } from "ai";
 
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) {
-    return new Response(JSON.stringify({ error: "OPENAI_API_KEY is not configured" }), {
-      status: 503,
-      headers: { "Content-Type": "application/json" },
-    });
-  }
+export const config = { maxDuration: 60 };
 
+const MODELS = {
+  "gpt-image": "openai/gpt-image-2",
+  "flux": "bfl/flux-3.1-image",
+  "kling": "klingai/kling-image-4.0",
+  "seedream": "bytedance/seedream-5.5",
+  "recraft": "recraft/recraft-v4.1",
+  "grok": "spacexai/grok-imagine-image-2.0",
+};
+
+const STYLES = new Set(["cinematic", "watercolor", "anime", "photo", "neon", "clay"]);
+const STYLE_HINTS = {
+  cinematic: "cinematic lighting, wide composition, film still",
+  watercolor: "soft watercolor painting, visible paper texture",
+  anime: "high-quality anime illustration, clean line art",
+  photo: "photorealistic, natural light, 35mm photograph",
+  neon: "neon-lit, vivid magenta and teal glow, night atmosphere",
+  clay: "handmade claymation miniature, soft studio light",
+};
+
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+  });
+}
+
+export async function POST(request) {
   let body;
   try {
     body = await request.json();
   } catch {
-    return new Response(JSON.stringify({ error: "Invalid JSON" }), {
-      status: 400,
-      headers: { "Content-Type": "application/json" },
-    });
+    return json({ error: "Некорректный запрос" }, 400);
   }
 
-  const prompt = typeof body.prompt === "string" ? body.prompt.trim().slice(0, 400) : "";
-  if (!prompt) {
-    return new Response(JSON.stringify({ error: "Prompt is required" }), {
-      status: 400,
-      headers: { "Content-Type": "application/json" },
-    });
+  const prompt = typeof body?.prompt === "string" ? body.prompt.trim().slice(0, 400) : "";
+  if (prompt.length < 3) {
+    return json({ error: "Опишите сцену хотя бы парой слов" }, 400);
   }
 
-  const model = typeof body.model === "string" ? body.model : "GPT Image";
-  const openAIResponse = await fetch("https://api.openai.com/v1/images/generations", {
-    method: "POST",
-    headers: {
-      "Authorization": `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model: "gpt-image-1",
-      prompt: `Create a polished concept art scene inspired by: ${prompt}. Artistic direction: ${model}. Cinematic composition, vivid detail, original work.`,
-      size: "1024x1024",
-      quality: "medium",
-      n: 1,
-    }),
-  });
+  const modelKey = typeof body?.model === "string" && body.model in MODELS ? body.model : "gpt-image";
+  const style = typeof body?.style === "string" && STYLES.has(body.style) ? body.style : "cinematic";
 
-  const data = await openAIResponse.json();
-  if (!openAIResponse.ok) {
-    return new Response(JSON.stringify({
-      error: data.error?.message || "Image generation failed",
-    }), {
-      status: openAIResponse.status,
-      headers: { "Content-Type": "application/json" },
+  try {
+    const { image } = await generateImage({
+      model: MODELS[modelKey],
+      prompt: `${prompt}. Style: ${STYLE_HINTS[style]}. Original artwork, rich detail, no text or watermarks.`,
+      aspectRatio: "1:1",
     });
+    return json({ image: `data:${image.mediaType || "image/png"};base64,${image.base64}`, model: MODELS[modelKey] });
+  } catch (error) {
+    const message = String(error?.message || error);
+    console.error("[generate] failed:", message);
+    if (/credit card|customer_verification|unauthori[sz]ed|authentication/i.test(message)) {
+      return json({
+        error: "ИИ-генерация ещё не активирована: добавьте карту в настройках AI Gateway на Vercel.",
+        code: "gateway_setup_required",
+      }, 503);
+    }
+    return json({ error: "Модель сейчас недоступна. Попробуйте другую или повторите позже." }, 502);
   }
+}
 
-  const image = data.data?.[0];
-  return new Response(JSON.stringify({
-    url: image?.url || null,
-    b64: image?.b64_json || null,
-  }), {
-    status: 200,
-    headers: { "Content-Type": "application/json" },
-  });
+export function GET() {
+  return json({ error: "Используйте POST" }, 405);
 }
