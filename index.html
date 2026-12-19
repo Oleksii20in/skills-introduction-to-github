@@ -9,15 +9,13 @@
   <meta property="og:description" content="Опишите мир словами — получите изображение.">
   <title>ИИ БОТ №1 — Творческая вселенная</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g'%3E%3Cstop stop-color='%23b79cff'/%3E%3Cstop offset='1' stop-color='%2379ead7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%23090a12'/%3E%3Ccircle cx='32' cy='32' r='14' fill='url(%23g)'/%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
   <style>
     @property --angle{syntax:"<angle>";inherits:false;initial-value:0deg}
     :root{
       --bg:#090a12;--ink:#f8f7ff;--muted:#a3a3b4;--glass:rgba(24,24,38,.72);
       --line:rgba(255,255,255,.09);--violet:#b79cff;--cyan:#79ead7;--radius:26px;
-      --display:"Unbounded",system-ui,sans-serif;--body:"Manrope",system-ui,sans-serif;
+      --display:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      --body:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
     }
     *{box-sizing:border-box}
     html{scroll-behavior:smooth;background:var(--bg)}
@@ -85,6 +83,21 @@
     .chip{border:1px solid var(--line);border-radius:99px;padding:8px 12px;background:rgba(255,255,255,.035);color:#c4c3d2;font-size:12px;font-weight:600}
     .chip:hover{border-color:rgba(183,156,255,.5);color:var(--ink)}
     .chip[aria-pressed="true"]{border-color:var(--violet);background:rgba(183,156,255,.16);color:var(--ink)}
+    .idea-tools{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(110deg,rgba(183,156,255,.08),rgba(121,234,215,.035))}
+    .idea-tools span{color:var(--muted);font-size:12px}
+    .idea-tools button{border:0;background:transparent;color:var(--cyan);font-size:12px;font-weight:800}
+    .idea-tools button:hover{color:var(--ink)}
+    .ingredient-list{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}
+    .ingredient{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:99px;padding:5px 8px;color:#77778a;font-size:10px;transition:color .2s,border-color .2s,background .2s}
+    .ingredient::before{content:"○";font-size:10px}
+    .ingredient.ready{color:var(--cyan);border-color:rgba(121,234,215,.28);background:rgba(121,234,215,.05)}
+    .ingredient.ready::before{content:"✓"}
+    .prompt-meter{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:9px;color:#77778a;font-size:10px}
+    .prompt-meter strong{color:var(--muted);font-weight:600}
+    .scroll-reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+    .scroll-reveal.is-visible{opacity:1;transform:translateY(0)}
+    .scroll-reveal[data-delay="1"]{transition-delay:.08s}.scroll-reveal[data-delay="2"]{transition-delay:.16s}.scroll-reveal[data-delay="3"]{transition-delay:.24s}
+    @media(prefers-reduced-motion:reduce){.scroll-reveal{opacity:1;transform:none;transition:none}}
     .create-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:6px}
     .selected{color:var(--muted);font-size:12px}.selected strong{color:var(--cyan)}.hint{display:block;color:#6f6f84;font-size:11px}
     .generating{animation:pulse 1s ease-in-out infinite}@keyframes pulse{50%{filter:brightness(1.3);transform:scale(.985)}}
@@ -181,6 +194,14 @@
               <button class="chip" type="button" data-prompt="Древний лес, маленький робот-садовник и золотые лучи света сквозь туман">Робот в лесу</button>
               <button class="chip" type="button" data-prompt="Подводная библиотека, книги-медузы и мягкий бирюзовый свет">Подводная библиотека</button>
             </div>
+            <div class="idea-tools"><span>Пустая голова? Пусть случай решит.</span><button type="button" id="idea-roulette">🎲 Подбросить идею</button></div>
+            <div class="ingredient-list" aria-label="Состав идеи">
+              <span class="ingredient" data-ingredient="subject">Герой</span>
+              <span class="ingredient" data-ingredient="place">Место</span>
+              <span class="ingredient" data-ingredient="light">Свет</span>
+              <span class="ingredient" data-ingredient="mood">Настроение</span>
+            </div>
+            <div class="prompt-meter"><span>Рецепт сильной сцены</span><strong id="prompt-hint">Добавь детали, чтобы оживить идею</strong></div>
           </div>
           <div>
             <span class="field-label" id="style-label">Стиль</span>
@@ -244,13 +265,29 @@
 
       function toast(text) { const el = $('#toast'); el.textContent = text; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2800); }
       function setStatus(state) {
-        aiAvailable = state === 'live';
+        aiAvailable = state === 'live' ? true : state === 'demo' ? false : null;
         status.dataset.state = state;
-        status.textContent = state === 'live' ? 'ИИ-ядро онлайн' : 'Демо-режим';
+        status.textContent = state === 'live' ? 'ИИ-ядро онлайн' : state === 'demo' ? 'Демо-режим' : 'Студия готова';
       }
       function pick(list, el) { list.forEach((b) => b.setAttribute('aria-pressed', String(b === el))); return el; }
       function selectModel(el) { model = pick(models, el); $('#selected').textContent = el.dataset.label; }
       function syncCount() { count.textContent = prompt.value.length; }
+      function updateIngredients() {
+        const text = prompt.value.trim();
+        const checks = {
+          subject: /робот|человек|девуш|мужчин|кот|дракон|кораб|герой|персонаж|цвет|здание|дом|машин|птиц|дерев|книг|сад|луна|планет/i.test(text),
+          place: /в |на |под |над |город|лес|океан|космос|пустын|дом|улиц|планет|луне|остров|замок|библиотек|станци/i.test(text),
+          light: /свет|сия|свеч|неон|рассвет|закат|сумерк|солнц|лун|ламп|светящ|туман|луч/i.test(text),
+          mood: /уют|спокой|таин|мечт|тревож|радост|мрач|волшеб|эпич|тишин|уют|дожд|атмосфер|романтик/i.test(text),
+        };
+        for (const [name, ready] of Object.entries(checks)) {
+          const item = document.querySelector(`[data-ingredient="${name}"]`);
+          item.classList.toggle("ready", ready);
+        }
+        const score = Object.values(checks).filter(Boolean).length;
+        const hints = ["Добавь героя, место, свет или настроение", "Уже есть зацепка — добавь пару деталей", "Отличный набросок, уточни свет или атмосферу", "Сцена почти готова — добавь настроение", "Отличный рецепт сцены ✨"];
+        $("#prompt-hint").textContent = hints[score];
+      }
 
       function getHistory() { try { return JSON.parse(localStorage.getItem(historyKey) || '[]').slice(0, 9); } catch { return []; } }
       function save(item) { try { localStorage.setItem(historyKey, JSON.stringify([item, ...getHistory()].slice(0, 9))); } catch {} renderHistory(); }
@@ -269,7 +306,7 @@
           text.querySelector('small').textContent = `${item.label} · ${item.date}`;
           const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'button alt small'; btn.textContent = 'Повторить';
           btn.onclick = () => {
-            prompt.value = item.prompt; syncCount();
+            prompt.value = item.prompt; syncCount(); updateIngredients();
             selectModel(models.find((m) => m.dataset.model === item.model) || models[0]);
             style = pick(styles, styles.find((s) => s.dataset.style === item.style) || styles[0]);
             $('#create').scrollIntoView({ behavior: 'smooth' });
@@ -360,9 +397,15 @@
             else if (data.code === 'gateway_setup_required') {
               setStatus('demo');
               showNotice('ИИ-генерация не активирована: владельцу сайта нужно <a href="https://vercel.com/docs/ai-gateway" target="_blank" rel="noopener">включить AI Gateway на Vercel</a>. Пока показываем демо-сцену.');
-            } else toast(data.error || 'Генерация не удалась — показываем демо-сцену');
+            } else {
+              setStatus('checking');
+              toast(data.error || 'Генерация не удалась — показываем демо-сцену');
+            }
           }
-        } catch { toast('Нет связи с сервером — показываем демо-сцену'); }
+        } catch {
+          setStatus('checking');
+          toast('Нет связи с сервером — показываем демо-сцену');
+        }
         stop();
         render(text, image);
         btn.classList.remove('generating'); btn.disabled = false; busy = false;
@@ -372,15 +415,23 @@
 
       models.forEach((m) => m.onclick = () => { selectModel(m); $('#create').scrollIntoView({ behavior: 'smooth' }); });
       styles.forEach((s) => s.onclick = () => { style = pick(styles, s); });
-      prompt.oninput = syncCount;
+      prompt.oninput = () => { syncCount(); updateIngredients(); };
       prompt.onkeydown = (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); createScene(); } };
-      $$('[data-prompt]').forEach((b) => b.onclick = () => { prompt.value = b.dataset.prompt; syncCount(); prompt.focus(); });
+      $$('[data-prompt]').forEach((b) => b.onclick = () => { prompt.value = b.dataset.prompt; syncCount(); updateIngredients(); prompt.focus(); });
+      $("#idea-roulette").onclick = () => {
+        const choose = (items) => items[Math.floor(Math.random() * items.length)];
+        prompt.value = `${choose(["Маленький робот", "Уставший космонавт", "Смелая лисичка", "Крошечный дракон", "Одинокий маяк"])} ${choose(["исследует", "охраняет", "находит", "строит", "ждёт"])} ${choose(["заброшенный сад на Луне", "город на спине кита", "библиотеку под океаном", "ночной поезд сквозь облака", "последний цветок на Марсе"])}, ${choose(["мягкий свет рассвета", "неоновый дождь", "золотая пыль в воздухе", "северное сияние", "уютный свет фонарей"])}, ${choose(["кинематографичная сцена", "сказочная атмосфера", "много мелких деталей", "широкий ракурс", "мягкая глубина резкости"])}`;
+        syncCount();
+        updateIngredients();
+        prompt.focus();
+        toast("Идея готова — можно изменить её перед генерацией");
+      };
       $('#studio-form').onsubmit = (e) => { e.preventDefault(); createScene(); };
       $('#clear-history').onclick = () => { try { localStorage.removeItem(historyKey); } catch {} renderHistory(); toast('История очищена'); };
 
       const cards = $$('.glass-card'), applyTip = $('#apply-tip');
       cards.forEach((card) => card.onclick = () => { pick(cards, card); tip = card.dataset.add; $('#reply-text').textContent = `${card.dataset.name}: ${card.dataset.reply}`; applyTip.hidden = false; });
-      applyTip.onclick = () => { if (!tip) return; const base = prompt.value.trim(); prompt.value = (base ? base.replace(/[.,;\s]+$/, '') + ', ' : '') + tip; prompt.value = prompt.value.slice(0, 400); syncCount(); $('#create').scrollIntoView({ behavior: 'smooth' }); prompt.focus({ preventScroll: true }); toast('Совет добавлен'); };
+      applyTip.onclick = () => { if (!tip) return; const base = prompt.value.trim(); prompt.value = (base ? base.replace(/[.,;\s]+$/, '') + ', ' : '') + tip; prompt.value = prompt.value.slice(0, 400); syncCount(); updateIngredients(); $('#create').scrollIntoView({ behavior: 'smooth' }); prompt.focus({ preventScroll: true }); toast('Совет добавлен'); };
 
       const navs = $$('.nav-btn');
       navs.forEach((b) => b.onclick = () => document.getElementById(b.dataset.target).scrollIntoView({ behavior: 'smooth' }));
@@ -390,7 +441,41 @@
       ['top', 'models', 'create', 'city', 'history'].forEach((id) => observer.observe(document.getElementById(id)));
 
       renderHistory();
-      status.textContent = 'Готов к работе'; status.dataset.state = 'live';
+      setStatus('checking');
+      updateIngredients();
+
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reduceMotion && 'IntersectionObserver' in window) {
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        $$('.section-heading,.model,.studio-panel,.canvas-panel,.glass-card,.reply,.history-row').forEach((el, index) => {
+          el.classList.add('scroll-reveal');
+          el.dataset.delay = String(index % 4);
+          revealObserver.observe(el);
+        });
+      }
+
+      const orbital = $('.orbital');
+      if (!reduceMotion && matchMedia('(pointer:fine)').matches && orbital) {
+        let frame = 0;
+        $('.hero').addEventListener('pointermove', (event) => {
+          if (frame) return;
+          frame = requestAnimationFrame(() => {
+            const rect = orbital.getBoundingClientRect();
+            const x = (event.clientX - rect.left) / rect.width - .5;
+            const y = (event.clientY - rect.top) / rect.height - .5;
+            orbital.style.transform = `translate3d(${x * 9}px, ${y * 9}px, 0)`;
+            frame = 0;
+          });
+        });
+        $('.hero').addEventListener('pointerleave', () => { orbital.style.transform = ''; });
+      }
 
       const stars = $('#stars'), ctx = stars.getContext('2d'); let dots = [];
       const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
