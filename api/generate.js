@@ -21,6 +21,12 @@ const STYLE_HINTS = {
   clay: "handmade claymation miniature, soft studio light",
 };
 
+const MODES = {
+  world: { aspectRatio: "1:1", suffix: "single finished world artwork" },
+  manga: { aspectRatio: "3:4", suffix: "single manga page, 4 expressive panels, clear reading order, bold ink, manga screen tones, no text" },
+  merch: { aspectRatio: "1:1", suffix: "clean merchandise mockup, centered isolated product, subtle studio background, print-ready vector-like artwork" },
+};
+
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -43,12 +49,15 @@ export async function POST(request) {
 
   const modelKey = typeof body?.model === "string" && body.model in MODELS ? body.model : "gpt-image";
   const style = typeof body?.style === "string" && STYLES.has(body.style) ? body.style : "cinematic";
+  const mode = typeof body?.mode === "string" && MODES[body.mode] ? body.mode : "world";
+  const modeConfig = MODES[mode];
+  const panelCount = mode === "manga" ? "with 4 distinct panels" : mode === "merch" ? "as a polished physical mockup" : "";
 
   try {
     const { image } = await generateImage({
       model: MODELS[modelKey],
-      prompt: `${prompt}. Style: ${STYLE_HINTS[style]}. Original artwork, rich detail, no text or watermarks.`,
-      aspectRatio: "1:1",
+      prompt: `${prompt}. ${modeConfig.suffix}. ${panelCount}. Style: ${STYLE_HINTS[style]}. Original artwork, rich detail, no text or watermarks.`,
+      aspectRatio: modeConfig.aspectRatio,
     });
     return json({ image: `data:${image.mediaType || "image/png"};base64,${image.base64}`, model: MODELS[modelKey] });
   } catch (error) {
