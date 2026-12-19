@@ -178,7 +178,78 @@
       function renderHistory(){const box=document.getElementById('history-list'),items=getHistory();box.replaceChildren();if(!items.length){box.innerHTML='<div class="history-row"><div><strong>Пока нет созданных миров</strong><small>Первый результат появится здесь.</small></div></div>';return}for(const item of items){const row=document.createElement('div');row.className='history-row';const text=document.createElement('div');text.innerHTML='<strong></strong><small></small>';text.querySelector('strong').textContent=item.prompt;text.querySelector('small').textContent=item.model+' · '+item.date;const button=document.createElement('button');button.type='button';button.className='button alt';button.textContent='Повторить';button.onclick=()=>{prompt.value=item.prompt;count.textContent=prompt.value.length;selectModel(models.find(m=>m.dataset.model===item.model)||models[0]);document.getElementById('create').scrollIntoView({behavior:'smooth'})};row.append(text,button);box.append(row)}}
       function selectModel(model){current=model;models.forEach(m=>m.setAttribute('aria-pressed',String(m===model)));document.getElementById('selected').textContent=model.dataset.model}
       function hashText(text){let h=0;for(let i=0;i<text.length;i++)h=(h*31+text.charCodeAt(i))>>>0;return h}
-      function createScene(){const text=prompt.value.trim();if(!text){toast('Сначала опиши свой мир');prompt.focus();return}currentPrompt=text;const button=document.getElementById('create-button');button.classList.add('generating');button.disabled=true;setTimeout(()=>{const hash=hashText(text);canvas.style.setProperty('--hue',hash%360);canvas.innerHTML='';const scene=document.createElement('div');scene.className='scene '+(current.dataset.kind==='video'?'video-anim':current.dataset.kind==='motion'?'motion-anim':'');scene.innerHTML='<div class="moon"></div><div class="ring"></div><div class="beacon"></div><div class="shape"></div>';const meta=document.createElement('div');meta.className='canvas-meta';meta.innerHTML='<div class="live">DEMO SCENE / '+(hash%97).toString().padStart(2,'0')+'</div><h3></h3><p></p>';meta.querySelector('h3').textContent=text;meta.querySelector('p').textContent=current.dataset.model+' — визуальная концепция';const art=document.createElement('div');art.className='canvas-art';art.append(meta);const tools=document.createElement('div');tools.className='canvas-tools';const copy=document.createElement('button');copy.type='button';copy.className='icon-btn';copy.textContent='⧉';copy.setAttribute('aria-label','Скопировать описание');copy.onclick=async()=>{try{await navigator.clipboard.writeText(currentPrompt);toast('Описание скопировано')}catch{toast('Скопируйте описание вручную')}};const repeat=document.createElement('button');repeat.type='button';repeat.className='icon-btn';repeat.textContent='↻';repeat.setAttribute('aria-label','Создать снова');repeat.onclick=createScene;tools.append(copy,repeat);canvas.append(scene,art,tools);button.classList.remove('generating');button.disabled=false;save({prompt:text,model:current.dataset.model,date:new Intl.DateTimeFormat('ru',{dateStyle:'short',timeStyle:'short'}).format(new Date())});toast('Новый мир создан')},650)}
+      async function createScene(){
+        const text=prompt.value.trim();
+        if(!text){toast('Сначала опиши свой мир');prompt.focus();return}
+        currentPrompt=text;
+        const button=document.getElementById('create-button');
+        button.classList.add('generating');
+        button.disabled=true;
+
+        let realImage=null;
+        try {
+          const response=await fetch('/api/generate',{
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({prompt:text,model:current.dataset.model})
+          });
+          if(response.ok){
+            const data=await response.json();
+            realImage=data.url||(data.b64?'data:image/png;base64,'+data.b64:null);
+          }else{
+            const data=await response.json().catch(()=>null);
+            if(data?.error && data.error!=='OPENAI_API_KEY is not configured'){
+              toast(data.error);
+            }
+          }
+        }catch{}
+
+        const hash=hashText(text);
+        canvas.style.setProperty('--hue',hash%360);
+        canvas.innerHTML='';
+        if(realImage){
+          canvas.style.background='none';
+          const image=document.createElement('img');
+          image.alt=text;
+          image.src=realImage;
+          image.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover';
+          canvas.append(image);
+        }else{
+          canvas.style.background='';
+          const scene=document.createElement('div');
+          scene.className='scene '+(current.dataset.kind==='video'?'video-anim':current.dataset.kind==='motion'?'motion-anim':'');
+          scene.innerHTML='<div class="moon"></div><div class="ring"></div><div class="beacon"></div><div class="shape"></div>';
+          canvas.append(scene);
+        }
+        const meta=document.createElement('div');
+        meta.className='canvas-meta';
+        meta.innerHTML='<div class="live">'+(realImage?'OPENAI IMAGE / ':'DEMO SCENE / ')+(hash%97).toString().padStart(2,'0')+'</div><h3></h3><p></p>';
+        meta.querySelector('h3').textContent=text;
+        meta.querySelector('p').textContent=current.dataset.model+(realImage?' — реальная генерация':' — визуальная концепция');
+        const art=document.createElement('div');
+        art.className='canvas-art';
+        art.append(meta);
+        const tools=document.createElement('div');
+        tools.className='canvas-tools';
+        const copy=document.createElement('button');
+        copy.type='button';
+        copy.className='icon-btn';
+        copy.textContent='⧉';
+        copy.setAttribute('aria-label','Скопировать описание');
+        copy.onclick=async()=>{try{await navigator.clipboard.writeText(currentPrompt);toast('Описание скопировано')}catch{toast('Скопируйте описание вручную')}};
+        const repeat=document.createElement('button');
+        repeat.type='button';
+        repeat.className='icon-btn';
+        repeat.textContent='↻';
+        repeat.setAttribute('aria-label','Создать снова');
+        repeat.onclick=createScene;
+        tools.append(copy,repeat);
+        canvas.append(art,tools);
+        button.classList.remove('generating');
+        button.disabled=false;
+        save({prompt:text,model:current.dataset.model,date:new Intl.DateTimeFormat('ru',{dateStyle:'short',timeStyle:'short'}).format(new Date())});
+        toast(realImage?'Изображение готово':'Новый мир создан в демо-режиме');
+      }
 
       models.forEach(m=>m.onclick=()=>{selectModel(m);document.getElementById('create').scrollIntoView({behavior:'smooth'})});
       prompt.oninput=()=>count.textContent=prompt.value.length;
