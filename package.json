@@ -3,10 +3,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "npx serve .",
-    "build": "echo \"Static site: no build step\""
+    "dev": "node --env-file-if-exists=.env.development.local dev-server.mjs"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
+  },
+  "dependencies": {
+    "ai": "^7.1.15"
   }
 }

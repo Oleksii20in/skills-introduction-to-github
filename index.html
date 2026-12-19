@@ -4,266 +4,399 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#090a12">
-  <meta name="description" content="ИИ БОТ №1 — интерактивная творческая вселенная для визуальных идей.">
+  <meta name="description" content="ИИ БОТ №1 — творческая мастерская: опишите мир словами и получите изображение от лучших моделей генерации.">
+  <meta property="og:title" content="ИИ БОТ №1 — Творческая вселенная">
+  <meta property="og:description" content="Опишите мир словами — получите изображение.">
   <title>ИИ БОТ №1 — Творческая вселенная</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g'%3E%3Cstop stop-color='%23b79cff'/%3E%3Cstop offset='1' stop-color='%2379ead7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%23090a12'/%3E%3Ccircle cx='32' cy='32' r='14' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg:#090a12;--ink:#f8f7ff;--muted:#9b9baa;--glass:rgba(24,24,38,.72);
-      --line:rgba(255,255,255,.09);--violet:#b79cff;--cyan:#79ead7;--pink:#ff86bd;
-      --gold:#ffc66d;--radius:26px;
+    @property --angle{syntax:"<angle>";inherits:false;initial-value:0deg}
+    :root{
+      --bg:#090a12;--ink:#f8f7ff;--muted:#a3a3b4;--glass:rgba(24,24,38,.72);
+      --line:rgba(255,255,255,.09);--violet:#b79cff;--cyan:#79ead7;--radius:26px;
+      --display:"Unbounded",system-ui,sans-serif;--body:"Manrope",system-ui,sans-serif;
     }
     *{box-sizing:border-box}
-    html{scroll-behavior:smooth}
-    body{margin:0;min-width:320px;color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);overflow-x:hidden}
-    button,textarea{font:inherit}button{cursor:pointer;color:inherit}
+    html{scroll-behavior:smooth;background:var(--bg)}
+    body{margin:0;min-width:320px;color:var(--ink);font:15px/1.55 var(--body);background:var(--bg);overflow-x:hidden}
+    button,textarea{font:inherit}button{cursor:pointer;color:inherit}button:disabled{cursor:progress}
     a{color:inherit;text-decoration:none}
     body::before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(circle at 15% 15%,rgba(126,91,194,.16),transparent 28%),radial-gradient(circle at 85% 25%,rgba(53,186,166,.11),transparent 25%),linear-gradient(#090a12,#0d0d18)}
     #stars{position:fixed;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none;opacity:.7}
+    .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
     .shell{width:min(1180px,calc(100% - 40px));margin:auto}
+
     .topbar{height:84px;display:flex;align-items:center;justify-content:space-between}
-    .brand{display:flex;align-items:center;gap:11px;font-size:14px;font-weight:900;letter-spacing:.12em}
-    .brand-mark{width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:linear-gradient(135deg,rgba(183,156,255,.24),rgba(121,234,215,.12));box-shadow:0 0 30px rgba(183,156,255,.12)}
-    .brand-mark i{width:11px;height:11px;border-radius:50%;background:var(--violet);box-shadow:0 0 14px var(--violet),14px 0 0 -3px var(--cyan),-14px 0 0 -3px var(--pink)}
-    .status-chip{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:99px;background:rgba(255,255,255,.025);color:#b6b6c5;font-size:11px}
-    .status-chip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
-    .hero{min-height:610px;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;position:relative}
-    .kicker{display:flex;align-items:center;gap:12px;color:var(--cyan);font-size:11px;font-weight:900;letter-spacing:.18em;text-transform:uppercase}
+    .brand{display:flex;align-items:center;gap:11px;font:800 13px var(--display);letter-spacing:.1em}
+    .brand-mark{width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:linear-gradient(135deg,rgba(183,156,255,.24),rgba(121,234,215,.12))}
+    .brand-mark i{width:11px;height:11px;border-radius:50%;background:var(--violet);box-shadow:0 0 14px var(--violet),14px 0 0 -3px var(--cyan),-14px 0 0 -3px #ff86bd}
+    .status-chip{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:99px;background:rgba(255,255,255,.025);color:#b6b6c5;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+    .status-chip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--muted)}
+    .status-chip[data-state="live"]::before{background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+    .status-chip[data-state="demo"]::before{background:#ffc66d;box-shadow:0 0 10px #ffc66d}
+
+    .hero{min-height:600px;display:grid;grid-template-columns:1.05fr .95fr;align-items:center}
+    .kicker{display:flex;align-items:center;gap:12px;color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
     .kicker::before{content:"";width:44px;height:1px;background:linear-gradient(90deg,var(--cyan),transparent)}
-    h1{max-width:720px;margin:20px 0 22px;font-size:clamp(58px,8vw,112px);line-height:.82;letter-spacing:-.075em;text-transform:uppercase}
-    h1 span{display:block;color:transparent;-webkit-text-stroke:1.5px rgba(248,247,255,.78)}
-    .hero-copy{max-width:540px;margin:0 0 32px;color:#bbbaca;font-size:17px}
-    .hero-actions{display:flex;align-items:center;gap:12px}
-    .button{min-height:54px;padding:0 22px;border:0;border-radius:16px;display:inline-flex;align-items:center;justify-content:center;gap:12px;background:var(--ink);color:#10111a;font-weight:900;box-shadow:0 14px 40px rgba(183,156,255,.12);transition:.25s}
+    h1{max-width:720px;margin:20px 0 24px;font:800 clamp(48px,7.4vw,100px)/.9 var(--display);letter-spacing:-.05em;text-transform:uppercase;text-wrap:balance}
+    h1 span{display:block;color:transparent;-webkit-text-stroke:1.5px rgba(248,247,255,.8)}
+    .hero-copy{max-width:520px;margin:0 0 32px;color:#bbbaca;font-size:17px;text-wrap:pretty}
+    .hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+    .button{min-height:54px;padding:0 22px;border:0;border-radius:16px;display:inline-flex;align-items:center;justify-content:center;gap:12px;background:var(--ink);color:#10111a;font-weight:800;transition:transform .25s,box-shadow .25s}
     .button:hover{transform:translateY(-3px);box-shadow:0 20px 55px rgba(183,156,255,.22)}
-    .button.alt{border:1px solid var(--line);background:rgba(255,255,255,.035);color:var(--ink);box-shadow:none}
-    .button:focus-visible,.model:focus-visible,.glass-card:focus-visible,.nav-btn:focus-visible,textarea:focus-visible{outline:3px solid var(--cyan);outline-offset:4px}
-    .orbital{position:relative;height:520px;display:grid;place-items:center;perspective:900px}
-    .planet{width:min(390px,75%);aspect-ratio:1;border-radius:50%;position:relative;background:radial-gradient(circle at 32% 25%,#fff 0 1.2%,transparent 2%),radial-gradient(circle at 35% 30%,#d3c2ff 0 5%,transparent 6%),radial-gradient(circle at 65% 72%,rgba(121,234,215,.85),transparent 10%),conic-gradient(from 210deg,#a78de8,#3f6a78,#ff9abe,#7e64b6,#a78de8);box-shadow:inset -50px -30px 90px rgba(8,7,20,.84),inset 30px 20px 50px rgba(255,255,255,.12),0 0 90px rgba(183,156,255,.26);animation:planetFloat 7s ease-in-out infinite}
-    .planet::before{content:"";position:absolute;inset:-23%;border:1px solid rgba(255,255,255,.14);border-radius:50%;transform:rotate(-20deg) scaleY(.34);box-shadow:0 0 35px rgba(183,156,255,.09)}
+    .button.alt{border:1px solid var(--line);background:rgba(255,255,255,.035);color:var(--ink)}
+    .button.small{min-height:42px;padding:0 16px;border-radius:12px;font-size:13px}
+    :is(.button,.model,.glass-card,.nav-btn,.chip,.icon-btn,textarea):focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+    .orbital{position:relative;height:500px;display:grid;place-items:center}
+    .planet{width:min(380px,75%);aspect-ratio:1;border-radius:50%;position:relative;background:radial-gradient(circle at 35% 30%,#d3c2ff 0 5%,transparent 6%),radial-gradient(circle at 65% 72%,rgba(121,234,215,.85),transparent 10%),conic-gradient(from 210deg,#a78de8,#3f6a78,#ff9abe,#7e64b6,#a78de8);box-shadow:inset -50px -30px 90px rgba(8,7,20,.84),inset 30px 20px 50px rgba(255,255,255,.12),0 0 90px rgba(183,156,255,.26);animation:planetFloat 7s ease-in-out infinite}
+    .planet::before{content:"";position:absolute;inset:-23%;border:1px solid rgba(255,255,255,.14);border-radius:50%;transform:rotate(-20deg) scaleY(.34)}
     .planet::after{content:"";position:absolute;inset:16%;border-radius:50%;border:1px dashed rgba(255,255,255,.13);animation:spin 18s linear infinite}
-    .orbit-label{position:absolute;width:106px;height:106px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;background:rgba(12,12,23,.72);backdrop-filter:blur(12px);font-size:10px;font-weight:900;text-align:center;text-transform:uppercase;letter-spacing:.12em;animation:labelFloat 5s ease-in-out infinite}
-    .orbit-label.one{top:8%;right:2%}.orbit-label.two{bottom:10%;left:2%;animation-delay:-2s}.orbit-label.three{top:31%;left:-3%;width:78px;height:78px;animation-delay:-4s}
+    .orbit-label{position:absolute;width:106px;height:106px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;background:rgba(12,12,23,.72);backdrop-filter:blur(12px);font:800 9px/1.4 var(--display);text-align:center;letter-spacing:.1em;animation:labelFloat 5s ease-in-out infinite}
+    .orbit-label.one{top:8%;right:2%}.orbit-label.two{bottom:10%;left:2%;animation-delay:-2s}
     @keyframes planetFloat{50%{transform:translateY(-16px) rotate(4deg)}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes labelFloat{50%{transform:translateY(-9px)}}
-    .marquee{height:42px;overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:#77778a}
-    .marquee-track{height:100%;display:flex;align-items:center;width:max-content;animation:marquee 24s linear infinite}
-    .marquee-track span{padding:0 28px;font-size:10px;font-weight:900;letter-spacing:.16em;text-transform:uppercase}
-    .marquee-track b{color:var(--violet)}
+    .marquee{height:42px;overflow:hidden;border-block:1px solid var(--line);color:#8a8a9c}
+    .marquee-track{height:100%;display:flex;align-items:center;width:max-content;animation:marquee 28s linear infinite}
+    .marquee-track span{padding:0 28px;font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}.marquee-track b{color:var(--violet)}
     @keyframes marquee{to{transform:translateX(-50%)}}
-    section{scroll-margin-top:20px}.section{padding:100px 0 20px}
-    .section-heading{display:flex;align-items:end;justify-content:space-between;margin-bottom:24px}
-    .section-heading h2{margin:0;font-size:clamp(32px,5vw,58px);line-height:.95;letter-spacing:-.045em;text-transform:uppercase}
-    .section-heading p{max-width:420px;margin:0;color:var(--muted);text-align:right}
-    .model-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
-    .model{grid-column:span 4;height:190px;position:relative;overflow:hidden;padding:20px;border:1px solid var(--line);border-radius:var(--radius);background:var(--glass);text-align:left;transition:.25s}
-    .model:nth-child(2),.model:nth-child(5){background:linear-gradient(135deg,rgba(183,156,255,.13),rgba(24,24,38,.72))}
-    .model:hover{transform:translateY(-6px);border-color:rgba(183,156,255,.32)}
-    .model[aria-pressed="true"]{border-color:var(--cyan);box-shadow:inset 0 0 40px rgba(121,234,215,.05),0 0 35px rgba(121,234,215,.07)}
-    .model-num{color:#77778a;font-size:10px;letter-spacing:.15em}.model strong{display:block;margin-top:30px;font-size:18px}.model small{color:var(--muted)}.model-icon{position:absolute;right:15px;top:12px;width:70px;height:70px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;font-size:29px;transform:rotate(-12deg);transition:.3s}.model:hover .model-icon{transform:rotate(8deg) scale(1.08)}
-    .studio{display:grid;grid-template-columns:minmax(0,.92fr) minmax(380px,1.08fr);gap:14px}
+
+    .section{padding:100px 0 20px;scroll-margin-top:10px}
+    .section-heading{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:24px}
+    .section-heading h2{margin:0;font:800 clamp(28px,4.4vw,52px)/1 var(--display);letter-spacing:-.04em;text-transform:uppercase}
+    .section-heading p{max-width:420px;margin:0;color:var(--muted);text-align:right;text-wrap:pretty}
+
+    .model-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .model{min-height:170px;position:relative;overflow:hidden;padding:20px;border:1px solid var(--line);border-radius:var(--radius);background:var(--glass);text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:20px;transition:transform .25s,border-color .25s}
+    .model:hover{transform:translateY(-5px);border-color:rgba(183,156,255,.32)}
+    .model[aria-pressed="true"]{border-color:var(--cyan);background:linear-gradient(135deg,rgba(121,234,215,.09),rgba(24,24,38,.72))}
+    .model-top{display:flex;justify-content:space-between;align-items:center;color:#8a8a9c;font-size:10px;font-weight:800;letter-spacing:.15em}
+    .model-dot{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center}
+    .model[aria-pressed="true"] .model-dot::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+    .model strong{display:block;font:800 17px var(--display);letter-spacing:-.02em}.model small{color:var(--muted)}
+
+    .studio{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:14px}
     .studio-panel,.canvas-panel{border:1px solid var(--line);border-radius:32px;background:var(--glass);backdrop-filter:blur(18px)}
-    .studio-panel{padding:24px}.canvas-panel{min-height:510px;padding:12px}
-    .field-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.field-head label{font-size:12px;font-weight:900}.counter{color:#77778a;font-size:10px}
-    textarea{width:100%;height:180px;resize:none;padding:18px;border:1px solid var(--line);border-radius:18px;background:rgba(7,8,16,.66);color:var(--ink);line-height:1.6}textarea::placeholder{color:#656578}
-    .presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.preset{border:1px solid var(--line);border-radius:99px;padding:8px 11px;background:rgba(255,255,255,.035);color:#bbbaca;font-size:11px}.preset:hover{border-color:rgba(183,156,255,.5);color:white}
-    .create-bar{display:flex;align-items:center;justify-content:space-between;margin-top:18px}.selected{color:var(--muted);font-size:11px}.selected strong{color:var(--cyan)}
-    .generating{animation:pulse 1s ease-in-out infinite}@keyframes pulse{50%{filter:brightness(1.35);transform:scale(.985)}}
-    .canvas{height:100%;min-height:486px;position:relative;overflow:hidden;border-radius:22px;background:#111220;isolation:isolate}
-    .canvas::before{content:"";position:absolute;inset:-20%;z-index:-1;background:conic-gradient(from var(--angle,0deg),#4b326d,#183f50,#b75d7c,#4b326d);filter:blur(45px);opacity:.55;animation:colorTurn 12s linear infinite}
+    .studio-panel{padding:24px;display:flex;flex-direction:column;gap:18px}.canvas-panel{padding:12px}
+    .field-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.field-head label,.field-label{font-size:12px;font-weight:800}.counter{color:#8a8a9c;font-size:11px}
+    textarea{width:100%;height:150px;resize:none;padding:16px;border:1px solid var(--line);border-radius:18px;background:rgba(7,8,16,.66);color:var(--ink);line-height:1.6}textarea::placeholder{color:#6f6f84}
+    .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .chip{border:1px solid var(--line);border-radius:99px;padding:8px 12px;background:rgba(255,255,255,.035);color:#c4c3d2;font-size:12px;font-weight:600}
+    .chip:hover{border-color:rgba(183,156,255,.5);color:var(--ink)}
+    .chip[aria-pressed="true"]{border-color:var(--violet);background:rgba(183,156,255,.16);color:var(--ink)}
+    .create-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:6px}
+    .selected{color:var(--muted);font-size:12px}.selected strong{color:var(--cyan)}.hint{display:block;color:#6f6f84;font-size:11px}
+    .generating{animation:pulse 1s ease-in-out infinite}@keyframes pulse{50%{filter:brightness(1.3);transform:scale(.985)}}
+
+    .canvas{aspect-ratio:1;width:100%;position:relative;overflow:hidden;border-radius:22px;background:#111220;isolation:isolate}
+    .canvas::before{content:"";position:absolute;inset:-20%;z-index:-1;background:conic-gradient(from var(--angle),#4b326d,#183f50,#b75d7c,#4b326d);filter:blur(45px);opacity:.55;animation:colorTurn 12s linear infinite}
     @keyframes colorTurn{to{--angle:360deg}}
-    .canvas-empty{height:100%;display:grid;place-items:center;text-align:center;color:#77778a}.canvas-empty span{display:grid;width:84px;height:84px;margin:auto auto 18px;place-items:center;border:1px solid var(--line);border-radius:50%;font-size:34px}
-    .canvas-art{height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding:28px;background:linear-gradient(180deg,transparent 35%,rgba(6,7,14,.78))}
-    .scene{position:absolute;inset:0;overflow:hidden}.scene .moon{position:absolute;width:150px;height:150px;right:-20px;top:-25px;border-radius:50%;background:linear-gradient(135deg,#fdf0c6,#b795ff);box-shadow:0 0 80px rgba(183,156,255,.5)}
-    .scene .ring{position:absolute;width:430px;height:430px;left:50%;top:48%;border:1px solid rgba(255,255,255,.25);border-radius:50%;transform:translate(-50%,-50%) rotate(-16deg) scaleY(.38)}
-    .scene .beacon{position:absolute;width:12px;height:190px;left:28%;bottom:18%;border-radius:50%;background:linear-gradient(#79ead7,transparent);filter:blur(2px);transform:rotate(18deg);box-shadow:0 0 40px #79ead7}
-    .scene .shape{position:absolute;width:220px;height:220px;right:13%;bottom:-45px;border-radius:35% 65% 55% 45%;background:linear-gradient(145deg,rgba(255,134,189,.7),rgba(183,156,255,.16));filter:blur(.2px);transform:rotate(24deg)}
-    .scene.video-anim .moon{animation:sceneFloat 4s ease-in-out infinite}.scene.motion-anim .shape{animation:sceneRotate 7s ease-in-out infinite}
-    @keyframes sceneFloat{50%{transform:translate(-15px,15px)}}@keyframes sceneRotate{50%{transform:rotate(40deg) scale(.86)}}
-    .canvas-meta{position:relative;z-index:2}.canvas-meta .live{display:inline-flex;align-items:center;gap:7px;margin-bottom:10px;font-size:9px;font-weight:900;letter-spacing:.16em}.canvas-meta .live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
-    .canvas-meta h3{max-width:560px;margin:0;font-size:clamp(24px,4vw,42px);line-height:1.05;letter-spacing:-.035em}.canvas-meta p{margin:8px 0 0;color:#d1cfdc}
-    .canvas-tools{position:absolute;z-index:3;right:16px;bottom:16px;display:flex;gap:7px}.icon-btn{width:42px;height:42px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:rgba(8,9,16,.72);backdrop-filter:blur(10px)}
-    .city-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.glass-card{min-height:220px;padding:18px;border:1px solid var(--line);border-radius:22px;background:rgba(255,255,255,.025);text-align:left;transition:.25s}.glass-card:hover{transform:translateY(-5px);border-color:rgba(183,156,255,.28);background:rgba(183,156,255,.055)}.avatar{height:76px;display:flex;align-items:center;font-size:48px;filter:grayscale(.2)}.glass-card strong{display:block;margin-top:10px}.glass-card small{color:var(--cyan)}.glass-card p{color:var(--muted);font-size:12px}
-    .reply{margin-top:12px;padding:16px 18px;border-left:2px solid var(--violet);border-radius:0 15px 15px 0;background:rgba(183,156,255,.05);color:#d5d0e4}
-    .history-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.025)}.history-row+.history-row{margin-top:8px}.history-row strong{display:block}.history-row small{color:var(--muted)}.history-row button{flex:none}
-    footer{padding:70px 0 120px;color:#686879;font-size:11px;text-align:center}
-    .dock-wrap{position:fixed;z-index:20;left:0;right:0;bottom:18px;display:flex;justify-content:center;pointer-events:none}.dock{pointer-events:auto;height:62px;display:flex;align-items:center;gap:4px;padding:6px;border:1px solid rgba(255,255,255,.1);border-radius:19px;background:rgba(17,17,29,.78);box-shadow:0 18px 50px rgba(0,0,0,.38);backdrop-filter:blur(18px)}.nav-btn{width:94px;height:48px;border:0;border-radius:14px;background:transparent;color:#89899b;font-size:10px}.nav-btn span{display:block;font-size:17px;line-height:18px}.nav-btn.active,.nav-btn:hover{color:white;background:rgba(183,156,255,.12)}
-    .toast{position:fixed;z-index:30;left:50%;bottom:94px;transform:translate(-50%,30px);padding:11px 16px;border:1px solid var(--line);border-radius:99px;background:#202031;color:white;font-size:12px;opacity:0;transition:.25s}.toast.show{opacity:1;transform:translate(-50%,0)}
-    @media(max-width:900px){.hero{grid-template-columns:1fr  .75fr}.orbital{height:430px}.planet{width:min(300px,90%)}.model{grid-column:span 6}.studio{grid-template-columns:1fr}.canvas-panel{min-height:440px}.canvas{min-height:416px}.city-grid{grid-template-columns:repeat(2,1fr)}}
-    @media(max-width:620px){.shell{width:min(100% - 28px,560px)}.topbar{height:68px}.status-chip{display:none}.hero{min-height:auto;padding:50px 0 70px;grid-template-columns:1fr}.orbital{height:310px;margin-top:-10px}.planet{width:220px}.orbit-label.one{right:-2%;top:4%}.orbit-label.two{bottom:4%;left:-2%}.orbit-label.three{display:none}h1{font-size:56px}.hero-copy{font-size:15px}.hero-actions{align-items:stretch}.hero-actions .button{flex:1}.marquee{margin-top:-20px}.section{padding-top:72px}.section-heading{align-items:start}.section-heading p{display:none}.model-grid{grid-template-columns:repeat(2,1fr)}.model{grid-column:auto;height:170px;padding:15px}.model-icon{width:58px;height:58px}.model strong{margin-top:26px}.studio-panel{padding:16px}.canvas-panel{min-height:390px}.canvas{min-height:366px}.create-bar{align-items:flex-start;flex-direction:column}.create-bar .button{width:100%;margin-top:12px}.city-grid{grid-template-columns:1fr 1fr}.glass-card{min-height:190px}.dock-wrap{bottom:10px}.dock{width:calc(100% - 20px)}.nav-btn{width:25%}.history-row{align-items:flex-start}}
-    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+    .canvas-empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#8a8a9c;padding:20px}
+    .canvas-empty .ring{width:84px;height:84px;margin:0 auto 18px;border:1px dashed rgba(255,255,255,.25);border-radius:50%;animation:spin 14s linear infinite}
+    .canvas img,.canvas canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:reveal .8s ease both}
+    @keyframes reveal{from{opacity:0;transform:scale(1.04);filter:blur(10px)}}
+    .canvas-loading{position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:rgba(9,10,18,.55);backdrop-filter:blur(6px);text-align:center;font-size:13px;color:#d1cfdc}
+    .canvas-loading .ring{width:64px;height:64px;margin:0 auto 14px;border:2px solid rgba(255,255,255,.12);border-top-color:var(--cyan);border-radius:50%;animation:spin 1s linear infinite}
+    .canvas-meta{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:70px 24px 22px;background:linear-gradient(180deg,transparent,rgba(6,7,14,.85))}
+    .canvas-meta .live{display:inline-flex;align-items:center;gap:7px;margin-bottom:8px;font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+    .canvas-meta .live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+    .canvas-meta .live.demo::before{background:#ffc66d;box-shadow:0 0 12px #ffc66d}
+    .canvas-meta h3{max-width:80%;margin:0;font:800 clamp(18px,2.4vw,26px)/1.15 var(--display);letter-spacing:-.02em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .canvas-tools{position:absolute;z-index:3;right:14px;top:14px;display:flex;gap:7px}
+    .icon-btn{min-width:42px;height:42px;padding:0 12px;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:rgba(8,9,16,.72);backdrop-filter:blur(10px);font-size:12px;font-weight:800}
+    .icon-btn:hover{border-color:var(--cyan)}
+    .notice{margin:10px 4px 2px;font-size:12px;color:var(--muted)}.notice a{color:var(--cyan);text-decoration:underline}
+
+    .city-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+    .glass-card{min-height:200px;padding:18px;border:1px solid var(--line);border-radius:22px;background:rgba(255,255,255,.025);text-align:left;display:flex;flex-direction:column;gap:4px;transition:transform .25s,border-color .25s,background .25s}
+    .glass-card:hover,.glass-card[aria-pressed="true"]{transform:translateY(-5px);border-color:rgba(183,156,255,.32);background:rgba(183,156,255,.06)}
+    .avatar{width:56px;height:56px;margin-bottom:12px;border-radius:18px;display:grid;place-items:center;font:800 22px var(--display);color:#10111a}
+    .glass-card strong{font-family:var(--display);font-size:16px}.glass-card small{color:var(--cyan);font-weight:800}.glass-card p{margin:6px 0 0;color:var(--muted);font-size:13px}
+    .reply{margin-top:12px;padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:rgba(183,156,255,.05);color:#d5d0e4;display:flex;justify-content:space-between;align-items:center;gap:12px}
+
+    .history-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .history-row{display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.025)}
+    .history-row strong{display:block;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.history-row small{color:var(--muted)}
+    .history-empty{grid-column:1/-1}
+
+    footer{padding:70px 0 120px;color:#77778a;font-size:11px;text-align:center;letter-spacing:.12em}
+    .dock-wrap{position:fixed;z-index:20;left:0;right:0;bottom:18px;display:flex;justify-content:center;pointer-events:none}
+    .dock{pointer-events:auto;height:62px;display:flex;align-items:center;gap:4px;padding:6px;border:1px solid rgba(255,255,255,.1);border-radius:19px;background:rgba(17,17,29,.82);box-shadow:0 18px 50px rgba(0,0,0,.38);backdrop-filter:blur(18px)}
+    .nav-btn{width:94px;height:48px;border:0;border-radius:14px;background:transparent;color:#8f8fa2;font-size:11px;font-weight:600}
+    .nav-btn.active,.nav-btn:hover{color:var(--ink);background:rgba(183,156,255,.14)}
+    .toast{position:fixed;z-index:30;left:50%;bottom:94px;max-width:calc(100% - 32px);transform:translate(-50%,30px);padding:11px 16px;border:1px solid var(--line);border-radius:16px;background:#202031;color:var(--ink);font-size:13px;opacity:0;pointer-events:none;transition:.25s}
+    .toast.show{opacity:1;transform:translate(-50%,0)}
+
+    @media(max-width:900px){.hero{grid-template-columns:1fr .8fr}.orbital{height:420px}.model-grid{grid-template-columns:repeat(2,1fr)}.studio{grid-template-columns:1fr}.city-grid{grid-template-columns:repeat(2,1fr)}.history-grid{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:620px){.shell{width:calc(100% - 28px)}.topbar{height:68px}.hero{min-height:auto;padding:40px 0 60px;grid-template-columns:1fr}.orbital{display:none}.hero-copy{font-size:15px}.hero-actions .button{flex:1}.section{padding-top:72px}.section-heading{align-items:start;flex-direction:column}.section-heading p{text-align:left}.model-grid{grid-template-columns:1fr 1fr}.model{min-height:140px;padding:15px}.model strong{font-size:14px}.studio-panel{padding:16px}.create-bar{align-items:stretch;flex-direction:column}.create-bar .button{width:100%}.city-grid,.history-grid{grid-template-columns:1fr}.glass-card{min-height:auto}.reply{flex-direction:column;align-items:stretch}.dock-wrap{bottom:10px}.dock{width:calc(100% - 20px)}.nav-btn{flex:1;width:auto}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition:none!important}}
   </style>
 </head>
 <body>
   <canvas id="stars" aria-hidden="true"></canvas>
   <header class="topbar shell">
-    <a class="brand" href="#top" aria-label="ИИ БОТ №1"><span class="brand-mark"><i></i></span><span>ИИ БОТ №1</span></a>
-    <div class="status-chip">CREATIVE CORE ONLINE</div>
+    <a class="brand" href="#top" aria-label="ИИ БОТ №1, на главную"><span class="brand-mark"><i></i></span><span>ИИ БОТ №1</span></a>
+    <div class="status-chip" id="status" data-state="checking">Проверка ядра…</div>
   </header>
+
   <main id="top">
-    <section class="hero shell">
+    <section class="hero shell" aria-labelledby="hero-title">
       <div>
-        <div class="kicker">IDEA ENGINE 01</div>
-        <h1>Создай<span>свой мир</span></h1>
-        <p class="hero-copy">Не просто генератор — творческая лаборатория для смелых образов, коротких клипов и совершенно невозможных идей.</p>
-        <div class="hero-actions"><a class="button" href="#create">Войти в мастерскую <b>↗</b></a><a class="button alt" href="#models">Выбрать инструмент</a></div>
+        <div class="kicker">Idea engine</div>
+        <h1 id="hero-title">Создай<span>свой мир</span></h1>
+        <p class="hero-copy">Опишите сцену словами — шесть лучших моделей генерации превратят её в изображение за несколько секунд.</p>
+        <div class="hero-actions"><a class="button" href="#create">Войти в мастерскую <span aria-hidden="true">↗</span></a><a class="button alt" href="#models">Выбрать модель</a></div>
       </div>
       <div class="orbital" aria-hidden="true">
         <div class="planet"></div>
         <div class="orbit-label one">NEURAL<br>VISION</div>
-        <div class="orbit-label two">MOTION<br>LAB</div>
-        <div class="orbit-label three">ИИ</div>
+        <div class="orbit-label two">IMAGE<br>LAB</div>
       </div>
     </section>
     <div class="marquee" aria-hidden="true"><div class="marquee-track"><span><b>✦</b> Визуальные идеи</span><span><b>✦</b> Сторителлинг</span><span><b>✦</b> Генеративные миры</span><span><b>✦</b> Креативный движок</span><span><b>✦</b> Визуальные идеи</span><span><b>✦</b> Сторителлинг</span><span><b>✦</b> Генеративные миры</span><span><b>✦</b> Креативный движок</span></div></div>
 
-    <section class="section shell" id="models">
-      <div class="section-heading"><h2>Выбери<br>инструмент</h2><p>Каждая модель настраивает характер создаваемого демо: статичный образ, движение или кинематограф.</p></div>
-      <div class="model-grid" role="group" aria-label="Модели">
-        <button class="model" type="button" data-model="Nano Banana 2.1" data-kind="image" aria-pressed="true"><span class="model-num">01 / IMAGE</span><div class="model-icon">◉</div><strong>Nano Banana 2.1</strong><small>Яркие сцены и детали</small></button>
-        <button class="model" type="button" data-model="Kling 4.0" data-kind="video" aria-pressed="false"><span class="model-num">02 / VIDEO</span><div class="model-icon">▶</div><strong>Kling 4.0</strong><small>Кинематографичные кадры</small></button>
-        <button class="model" type="button" data-model="Kling Motion" data-kind="motion" aria-pressed="false"><span class="model-num">03 / MOTION</span><div class="model-icon">↗</div><strong>Kling Motion</strong><small>Анимация персонажей</small></button>
-        <button class="model" type="button" data-model="GPT Image 2.6" data-kind="image" aria-pressed="false"><span class="model-num">04 / STYLE</span><div class="model-icon">✦</div><strong>GPT Image 2.6</strong><small>Стиль и композиция</small></button>
-        <button class="model" type="button" data-model="Veo 3.1" data-kind="video" aria-pressed="false"><span class="model-num">05 / CINEMA</span><div class="model-icon">◌</div><strong>Veo 3.1</strong><small>Большие сценические миры</small></button>
-        <button class="model" type="button" data-model="Grok Video" data-kind="video" aria-pressed="false"><span class="model-num">06 / REAL</span><div class="model-icon">◎</div><strong>Grok Video</strong><small>Реалистичные ролики</small></button>
+    <section class="section shell" id="models" aria-labelledby="models-title">
+      <div class="section-heading"><h2 id="models-title">Выбери<br>модель</h2><p>Каждая модель видит мир по-своему. Нажмите на карточку — и она станет вашим кистью.</p></div>
+      <div class="model-grid" role="group" aria-label="Модели генерации">
+        <button class="model" type="button" data-model="gpt-image" data-label="GPT Image 2" aria-pressed="true"><span class="model-top">OPENAI<span class="model-dot"></span></span><span><strong>GPT Image 2</strong><small>Точное следование описанию</small></span></button>
+        <button class="model" type="button" data-model="flux" data-label="FLUX 3.1" aria-pressed="false"><span class="model-top">BLACK FOREST LABS<span class="model-dot"></span></span><span><strong>FLUX 3.1</strong><small>Фотореализм и детали</small></span></button>
+        <button class="model" type="button" data-model="kling" data-label="Kling Image 4.0" aria-pressed="false"><span class="model-top">KLING AI<span class="model-dot"></span></span><span><strong>Kling Image 4.0</strong><small>Кинематографичные кадры</small></span></button>
+        <button class="model" type="button" data-model="seedream" data-label="Seedream 5.5" aria-pressed="false"><span class="model-top">BYTEDANCE<span class="model-dot"></span></span><span><strong>Seedream 5.5</strong><small>Яркие сцены и цвет</small></span></button>
+        <button class="model" type="button" data-model="recraft" data-label="Recraft V4.1" aria-pressed="false"><span class="model-top">RECRAFT<span class="model-dot"></span></span><span><strong>Recraft V4.1</strong><small>Иллюстрация и стиль</small></span></button>
+        <button class="model" type="button" data-model="grok" data-label="Grok Imagine 2" aria-pressed="false"><span class="model-top">XAI<span class="model-dot"></span></span><span><strong>Grok Imagine 2</strong><small>Смелые образы</small></span></button>
       </div>
     </section>
 
-    <section class="section shell" id="create">
-      <div class="section-heading"><h2>Мастерская</h2><p>Опиши мир одним абзацем. Мы превратим текст в интерактивную демо-сцену.</p></div>
+    <section class="section shell" id="create" aria-labelledby="create-title">
+      <div class="section-heading"><h2 id="create-title">Мастерская</h2><p>Опишите мир одним абзацем: кто, где, какой свет и настроение.</p></div>
       <div class="studio">
-        <div class="studio-panel">
-          <div class="field-head"><label for="prompt">Ваше описание</label><span class="counter"><span id="count">0</span> / 400</span></div>
-          <textarea id="prompt" maxlength="400" placeholder="Например: одинокий космический сад на Луне, биолюминесцентные цветы, туман, розовый рассвет..."></textarea>
-          <div class="presets"><button class="preset" type="button" data-prompt="Космический сад на Луне с розовыми цветами на рассвете">Космический сад</button><button class="preset" type="button" data-prompt="Неоновый город будущего в дождь, отражения и медленная камера">Неоновый город</button><button class="preset" type="button" data-prompt="Древний лес, маленький робот и золотые лучи света">Робот в лесу</button></div>
-          <div class="create-bar"><div class="selected">Выбрано: <strong id="selected">Nano Banana 2.1</strong></div><button class="button" id="create-button" type="button">Создать сцену <b>✦</b></button></div>
+        <form class="studio-panel" id="studio-form">
+          <div>
+            <div class="field-head"><label for="prompt">Ваше описание</label><span class="counter"><span id="count">0</span> / 400</span></div>
+            <textarea id="prompt" maxlength="400" required placeholder="Например: одинокий космический сад на Луне, биолюминесцентные цветы, туман, розовый рассвет…"></textarea>
+            <div class="chips" aria-label="Готовые идеи">
+              <button class="chip" type="button" data-prompt="Космический сад на Луне с розовыми биолюминесцентными цветами на рассвете">Космический сад</button>
+              <button class="chip" type="button" data-prompt="Неоновый город будущего в дождь, отражения в лужах, летающие трамваи">Неоновый город</button>
+              <button class="chip" type="button" data-prompt="Древний лес, маленький робот-садовник и золотые лучи света сквозь туман">Робот в лесу</button>
+              <button class="chip" type="button" data-prompt="Подводная библиотека, книги-медузы и мягкий бирюзовый свет">Подводная библиотека</button>
+            </div>
+          </div>
+          <div>
+            <span class="field-label" id="style-label">Стиль</span>
+            <div class="chips" role="group" aria-labelledby="style-label" id="styles">
+              <button class="chip" type="button" data-style="cinematic" aria-pressed="true">Кино</button>
+              <button class="chip" type="button" data-style="photo" aria-pressed="false">Фото</button>
+              <button class="chip" type="button" data-style="anime" aria-pressed="false">Аниме</button>
+              <button class="chip" type="button" data-style="watercolor" aria-pressed="false">Акварель</button>
+              <button class="chip" type="button" data-style="neon" aria-pressed="false">Неон</button>
+              <button class="chip" type="button" data-style="clay" aria-pressed="false">Пластилин</button>
+            </div>
+          </div>
+          <div class="create-bar">
+            <div class="selected">Модель: <strong id="selected">GPT Image 2</strong><span class="hint">Ctrl + Enter — создать</span></div>
+            <button class="button" id="create-button" type="submit">Создать сцену <span aria-hidden="true">✦</span></button>
+          </div>
+        </form>
+        <div class="canvas-panel">
+          <div class="canvas" id="canvas" aria-live="polite" aria-busy="false">
+            <div class="canvas-empty"><div><div class="ring" aria-hidden="true"></div>Здесь появится<br>ваш новый мир</div></div>
+          </div>
+          <p class="notice" id="notice" hidden></p>
         </div>
-        <div class="canvas-panel"><div class="canvas" id="canvas" aria-live="polite">
-          <div class="canvas-empty" id="canvas-empty"><div><span>✦</span>Здесь появится<br>ваш новый мир</div></div>
-        </div></div>
       </div>
     </section>
 
-    <section class="section shell" id="city">
-      <div class="section-heading"><h2>Город ИИ</h2><p>Собрали несколько персонажей-помощников. Каждый умеет задавать один очень полезный вопрос.</p></div>
+    <section class="section shell" id="city" aria-labelledby="city-title">
+      <div class="section-heading"><h2 id="city-title">Город ИИ</h2><p>Жители вселенной подскажут, как сделать описание сильнее. Совет можно сразу добавить в промпт.</p></div>
       <div class="city-grid">
-        <button class="glass-card" type="button" data-name="Луна" data-reply="Добавь время суток и одно странное ощущение. Например: «тишина после дождя» или «захватящий восторг»."><span class="avatar">🌙</span><strong>Луна</strong><small>Атмосфера</small><p>Мечтательная художница настроения.</p></button>
-        <button class="glass-card" type="button" data-name="Макс" data-reply="Определите главный предмет сцены, его движение и самый неожиданный элемент кадра."><span class="avatar">🤖</span><strong>Макс</strong><small>Концепт-дизайн</small><p>Превращает фантазию в план.</p></button>
-        <button class="glass-card" type="button" data-name="Пиксель" data-reply="Выберите контрастную палитру: два цвета для сцены и один для главного акцента."><span class="avatar">🎨</span><strong>Пиксель</strong><small>Визуальный стиль</small><p>Смотрит на мир цветом.</p></button>
-        <button class="glass-card" type="button" data-name="Байт" data-reply="Этот сайт офлайн и сохраняет ваши последние идеи только в вашем браузере."><span class="avatar">⚡</span><strong>Байт</strong><small>Техно-мудрец</small><p>Объясняет магию интернета.</p></button>
+        <button class="glass-card" type="button" aria-pressed="false" data-name="Луна" data-add="время суток — голубой час, ощущение тишины после дождя" data-reply="Добавь время суток и одно ощущение. Например: «голубой час, тишина после дождя»."><span class="avatar" style="background:linear-gradient(135deg,#d3c2ff,#b79cff)" aria-hidden="true">Л</span><strong>Луна</strong><small>Атмосфера</small><p>Мечтательная художница настроения.</p></button>
+        <button class="glass-card" type="button" aria-pressed="false" data-name="Макс" data-add="главный герой в центре кадра, взгляд с низкой точки" data-reply="Определи главный объект, его движение и ракурс камеры. Низкая точка съёмки добавит масштаба."><span class="avatar" style="background:linear-gradient(135deg,#79ead7,#3fb7a3)" aria-hidden="true">М</span><strong>Макс</strong><small>Концепт-дизайн</small><p>Превращает фантазию в план.</p></button>
+        <button class="glass-card" type="button" aria-pressed="false" data-name="Пиксель" data-add="палитра: глубокий синий и персиковый, акцент — золото" data-reply="Выбери контрастную палитру: два цвета для сцены и один для акцента."><span class="avatar" style="background:linear-gradient(135deg,#ffc66d,#ff86bd)" aria-hidden="true">П</span><strong>Пиксель</strong><small>Визуальный стиль</small><p>Смотрит на мир цветом.</p></button>
+        <button class="glass-card" type="button" aria-pressed="false" data-name="Байт" data-add="высокая детализация, мягкая глубина резкости" data-reply="Генерация идёт через Vercel AI Gateway. История хранится только в вашем браузере."><span class="avatar" style="background:linear-gradient(135deg,#f8f7ff,#a3a3b4)" aria-hidden="true">Б</span><strong>Байт</strong><small>Техно-мудрец</small><p>Объясняет магию интернета.</p></button>
       </div>
-      <div class="reply" id="reply" aria-live="polite">Выбери жителя вселенной, чтобы услышать совет.</div>
+      <div class="reply" id="reply" aria-live="polite"><span id="reply-text">Выбери жителя вселенной, чтобы услышать совет.</span><button class="button alt small" id="apply-tip" type="button" hidden>Добавить в описание</button></div>
     </section>
 
-    <section class="section shell" id="history">
-      <div class="section-heading"><h2>Недавние<br>миры</h2><button class="button alt" id="clear-history" type="button">Очистить историю</button></div>
-      <div id="history-list"><div class="history-row"><div><strong>Пока нет созданных миров</strong><small>Первый результат появится здесь.</small></div></div></div>
+    <section class="section shell" id="history" aria-labelledby="history-title">
+      <div class="section-heading"><h2 id="history-title">Недавние<br>миры</h2><button class="button alt small" id="clear-history" type="button">Очистить историю</button></div>
+      <div class="history-grid" id="history-list"></div>
     </section>
   </main>
-  <footer>ИИ БОТ №1 · ТВОРЧЕСКАЯ ВСЕЛЕННАЯ · ДЕМО</footer>
-  <nav class="dock-wrap" aria-label="Навигация"><div class="dock"><button class="nav-btn active" type="button" data-target="top"><span>⌂</span>Главная</button><button class="nav-btn" type="button" data-target="models"><span>✦</span>Модели</button><button class="nav-btn" type="button" data-target="create"><span>＋</span>Создать</button><button class="nav-btn" type="button" data-target="city"><span>◉</span>Город</button></div></nav>
+
+  <footer>ИИ БОТ №1 · ТВОРЧЕСКАЯ ВСЕЛЕННАЯ</footer>
+  <nav class="dock-wrap" aria-label="Разделы"><div class="dock">
+    <button class="nav-btn active" type="button" data-target="top">Главная</button>
+    <button class="nav-btn" type="button" data-target="models">Модели</button>
+    <button class="nav-btn" type="button" data-target="create">Создать</button>
+    <button class="nav-btn" type="button" data-target="city">Город</button>
+  </div></nav>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
   <script>
     (() => {
-      const historyKey='ii-bot-worlds-v2';
-      const models=[...document.querySelectorAll('.model')];
-      const prompt=document.getElementById('prompt');
-      const canvas=document.getElementById('canvas');
-      const count=document.getElementById('count');
-      let current=models[0];
-      let currentPrompt='';
+      const $ = (s) => document.querySelector(s);
+      const $$ = (s) => [...document.querySelectorAll(s)];
+      const historyKey = 'ii-bot-worlds-v3';
+      const models = $$('.model'), styles = $$('#styles .chip');
+      const prompt = $('#prompt'), canvas = $('#canvas'), count = $('#count'), notice = $('#notice'), status = $('#status');
+      let model = models[0], style = styles[0], busy = false, aiAvailable = null, tip = null;
 
-      function toast(text){const el=document.getElementById('toast');el.textContent=text;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2200)}
-      function getHistory(){try{return JSON.parse(localStorage.getItem(historyKey)||'[]').slice(0,6)}catch{return[]}}
-      function save(item){const data=[item,...getHistory()].slice(0,6);try{localStorage.setItem(historyKey,JSON.stringify(data));renderHistory()}catch{toast('История недоступна в этом браузере')}}
-      function renderHistory(){const box=document.getElementById('history-list'),items=getHistory();box.replaceChildren();if(!items.length){box.innerHTML='<div class="history-row"><div><strong>Пока нет созданных миров</strong><small>Первый результат появится здесь.</small></div></div>';return}for(const item of items){const row=document.createElement('div');row.className='history-row';const text=document.createElement('div');text.innerHTML='<strong></strong><small></small>';text.querySelector('strong').textContent=item.prompt;text.querySelector('small').textContent=item.model+' · '+item.date;const button=document.createElement('button');button.type='button';button.className='button alt';button.textContent='Повторить';button.onclick=()=>{prompt.value=item.prompt;count.textContent=prompt.value.length;selectModel(models.find(m=>m.dataset.model===item.model)||models[0]);document.getElementById('create').scrollIntoView({behavior:'smooth'})};row.append(text,button);box.append(row)}}
-      function selectModel(model){current=model;models.forEach(m=>m.setAttribute('aria-pressed',String(m===model)));document.getElementById('selected').textContent=model.dataset.model}
-      function hashText(text){let h=0;for(let i=0;i<text.length;i++)h=(h*31+text.charCodeAt(i))>>>0;return h}
-      async function createScene(){
-        const text=prompt.value.trim();
-        if(!text){toast('Сначала опиши свой мир');prompt.focus();return}
-        currentPrompt=text;
-        const button=document.getElementById('create-button');
-        button.classList.add('generating');
-        button.disabled=true;
+      function toast(text) { const el = $('#toast'); el.textContent = text; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2800); }
+      function setStatus(state) {
+        aiAvailable = state === 'live';
+        status.dataset.state = state;
+        status.textContent = state === 'live' ? 'ИИ-ядро онлайн' : 'Демо-режим';
+      }
+      function pick(list, el) { list.forEach((b) => b.setAttribute('aria-pressed', String(b === el))); return el; }
+      function selectModel(el) { model = pick(models, el); $('#selected').textContent = el.dataset.label; }
+      function syncCount() { count.textContent = prompt.value.length; }
 
-        let realImage=null;
-        try {
-          const response=await fetch('/api/generate',{
-            method:'POST',
-            headers:{'Content-Type':'application/json'},
-            body:JSON.stringify({prompt:text,model:current.dataset.model})
-          });
-          if(response.ok){
-            const data=await response.json();
-            realImage=data.url||(data.b64?'data:image/png;base64,'+data.b64:null);
-          }else{
-            const data=await response.json().catch(()=>null);
-            if(data?.error && data.error!=='OPENAI_API_KEY is not configured'){
-              toast(data.error);
-            }
-          }
-        }catch{}
-
-        const hash=hashText(text);
-        canvas.style.setProperty('--hue',hash%360);
-        canvas.innerHTML='';
-        if(realImage){
-          canvas.style.background='none';
-          const image=document.createElement('img');
-          image.alt=text;
-          image.src=realImage;
-          image.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover';
-          canvas.append(image);
-        }else{
-          canvas.style.background='';
-          const scene=document.createElement('div');
-          scene.className='scene '+(current.dataset.kind==='video'?'video-anim':current.dataset.kind==='motion'?'motion-anim':'');
-          scene.innerHTML='<div class="moon"></div><div class="ring"></div><div class="beacon"></div><div class="shape"></div>';
-          canvas.append(scene);
+      function getHistory() { try { return JSON.parse(localStorage.getItem(historyKey) || '[]').slice(0, 9); } catch { return []; } }
+      function save(item) { try { localStorage.setItem(historyKey, JSON.stringify([item, ...getHistory()].slice(0, 9))); } catch {} renderHistory(); }
+      function renderHistory() {
+        const box = $('#history-list'), items = getHistory();
+        box.replaceChildren();
+        $('#clear-history').hidden = !items.length;
+        if (!items.length) {
+          box.innerHTML = '<div class="history-row history-empty"><div><strong>Пока нет созданных миров</strong><small>Первый результат появится здесь.</small></div></div>';
+          return;
         }
-        const meta=document.createElement('div');
-        meta.className='canvas-meta';
-        meta.innerHTML='<div class="live">'+(realImage?'OPENAI IMAGE / ':'DEMO SCENE / ')+(hash%97).toString().padStart(2,'0')+'</div><h3></h3><p></p>';
-        meta.querySelector('h3').textContent=text;
-        meta.querySelector('p').textContent=current.dataset.model+(realImage?' — реальная генерация':' — визуальная концепция');
-        const art=document.createElement('div');
-        art.className='canvas-art';
-        art.append(meta);
-        const tools=document.createElement('div');
-        tools.className='canvas-tools';
-        const copy=document.createElement('button');
-        copy.type='button';
-        copy.className='icon-btn';
-        copy.textContent='⧉';
-        copy.setAttribute('aria-label','Скопировать описание');
-        copy.onclick=async()=>{try{await navigator.clipboard.writeText(currentPrompt);toast('Описание скопировано')}catch{toast('Скопируйте описание вручную')}};
-        const repeat=document.createElement('button');
-        repeat.type='button';
-        repeat.className='icon-btn';
-        repeat.textContent='↻';
-        repeat.setAttribute('aria-label','Создать снова');
-        repeat.onclick=createScene;
-        tools.append(copy,repeat);
-        canvas.append(art,tools);
-        button.classList.remove('generating');
-        button.disabled=false;
-        save({prompt:text,model:current.dataset.model,date:new Intl.DateTimeFormat('ru',{dateStyle:'short',timeStyle:'short'}).format(new Date())});
-        toast(realImage?'Изображение готово':'Новый мир создан в демо-режиме');
+        for (const item of items) {
+          const row = document.createElement('div'); row.className = 'history-row';
+          const text = document.createElement('div'); text.innerHTML = '<strong></strong><small></small>';
+          text.querySelector('strong').textContent = item.prompt;
+          text.querySelector('small').textContent = `${item.label} · ${item.date}`;
+          const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'button alt small'; btn.textContent = 'Повторить';
+          btn.onclick = () => {
+            prompt.value = item.prompt; syncCount();
+            selectModel(models.find((m) => m.dataset.model === item.model) || models[0]);
+            style = pick(styles, styles.find((s) => s.dataset.style === item.style) || styles[0]);
+            $('#create').scrollIntoView({ behavior: 'smooth' });
+          };
+          row.append(text, btn); box.append(row);
+        }
       }
 
-      models.forEach(m=>m.onclick=()=>{selectModel(m);document.getElementById('create').scrollIntoView({behavior:'smooth'})});
-      prompt.oninput=()=>count.textContent=prompt.value.length;
-      document.querySelectorAll('.preset').forEach(b=>b.onclick=()=>{prompt.value=b.dataset.prompt;count.textContent=prompt.value.length;prompt.focus()});
-      document.getElementById('create-button').onclick=createScene;
-      document.getElementById('clear-history').onclick=()=>{try{localStorage.removeItem(historyKey);renderHistory();toast('История очищена')}catch{toast('Не удалось очистить историю')}};
-      document.querySelectorAll('.glass-card').forEach(card=>card.onclick=()=>{document.getElementById('reply').textContent=card.dataset.name+': '+card.dataset.reply});
-      document.querySelectorAll('.nav-btn').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');document.getElementById(btn.dataset.target).scrollIntoView({behavior:'smooth'})});
-      renderHistory();
+      function hash(text) { let h = 2166136261; for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619) >>> 0; return h; }
+      function rng(seed) { return () => { seed = (seed + 0x6d2b79f5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+      const PALETTES = [
+        [/розов|рассвет|закат|pink|dawn/i, ['#2a1840', '#e86aa0', '#ffc6a8', '#ffe9c7']],
+        [/неон|город|ночь|киберп|neon|city/i, ['#0b0b24', '#ff3fb4', '#33e1ff', '#ffe066']],
+        [/лес|сад|трава|forest|garden/i, ['#0d2018', '#2f7d5a', '#c9e27a', '#ffd76a']],
+        [/мор|океан|вода|подвод|sea|ocean/i, ['#06192b', '#1c6e8c', '#79ead7', '#e6fbff']],
+        [/огонь|пустын|лава|fire|desert/i, ['#2b0e08', '#c2410c', '#fb923c', '#fde68a']],
+        [/снег|лёд|лед|зим|snow|ice/i, ['#16213a', '#7aa7d9', '#dbeafe', '#ffffff']],
+      ];
+      function drawDemo(text) {
+        const seed = hash(text + style.dataset.style), r = rng(seed);
+        const pal = (PALETTES.find(([re]) => re.test(text)) || [0, [['#140f2e', '#7e64b6', '#79ead7', '#ffc6e0'], ['#1a1030', '#b75d7c', '#ffc66d', '#fff1d6'], ['#0f1a2e', '#3f6a78', '#b79cff', '#f8f7ff']][seed % 3]])[1];
+        const c = document.createElement('canvas'), S = 1024; c.width = c.height = S;
+        c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Демо-сцена: ' + text);
+        const g = c.getContext('2d');
+        const sky = g.createLinearGradient(0, 0, 0, S); sky.addColorStop(0, pal[0]); sky.addColorStop(.62, pal[1]); sky.addColorStop(1, pal[2]);
+        g.fillStyle = sky; g.fillRect(0, 0, S, S);
+        for (let i = 0; i < 260; i++) { g.globalAlpha = r() * .8; g.fillStyle = '#fff'; g.beginPath(); g.arc(r() * S, r() * S * .55, r() * 1.8, 0, 7); g.fill(); }
+        g.globalAlpha = 1;
+        const sx = S * (.2 + r() * .6), sy = S * (.18 + r() * .2), sr = S * (.08 + r() * .08);
+        const glow = g.createRadialGradient(sx, sy, 0, sx, sy, sr * 4); glow.addColorStop(0, pal[3]); glow.addColorStop(.25, pal[3] + '88'); glow.addColorStop(1, 'transparent');
+        g.fillStyle = glow; g.fillRect(0, 0, S, S);
+        g.fillStyle = pal[3]; g.beginPath(); g.arc(sx, sy, sr, 0, 7); g.fill();
+        g.strokeStyle = pal[3] + '66'; g.lineWidth = 2; g.beginPath(); g.ellipse(sx, sy, sr * 2.2, sr * .55, -.3, 0, 7); g.stroke();
+        for (let layer = 0; layer < 4; layer++) {
+          const base = S * (.55 + layer * .11), amp = S * (.12 - layer * .02);
+          g.fillStyle = layer === 3 ? pal[0] : `color-mix(in srgb, ${pal[0]} ${40 + layer * 20}%, ${pal[1]})`;
+          g.beginPath(); g.moveTo(0, S);
+          for (let x = 0; x <= S; x += 16) g.lineTo(x, base - Math.abs(Math.sin(x / (90 + layer * 40) + seed % 50 + layer)) * amp - r() * 8);
+          g.lineTo(S, S); g.closePath(); g.fill();
+        }
+        for (let i = 0; i < 70; i++) { const x = r() * S, y = S * (.8 + r() * .2); g.globalAlpha = .5 + r() * .5; g.fillStyle = [pal[2], pal[3]][i % 2]; g.beginPath(); g.arc(x, y, 2 + r() * 6, 0, 7); g.fill(); }
+        g.globalAlpha = 1;
+        return c;
+      }
 
-      const canvasStars=document.getElementById('stars'),ctx=canvasStars.getContext('2d');let dots=[];
-      function resizeStars(){canvasStars.width=innerWidth*devicePixelRatio;canvasStars.height=innerHeight*devicePixelRatio;dots=Array.from({length:Math.min(110,Math.floor(innerWidth/9))},()=>({x:Math.random()*canvasStars.width,y:Math.random()*canvasStars.height,r:Math.random()*1.3*devicePixelRatio,a:Math.random()*0.5+0.15,dx:(Math.random()-0.5)*0.08*devicePixelRatio}))}
-      function drawStars(){ctx.clearRect(0,0,canvasStars.width,canvasStars.height);for(const d of dots){d.x+=d.dx;if(d.x<0)d.x=canvasStars.width;if(d.x>canvasStars.width)d.x=0;ctx.globalAlpha=d.a;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(d.x,d.y,d.r,0,Math.PI*2);ctx.fill()}requestAnimationFrame(drawStars)}
-      addEventListener('resize',resizeStars);resizeStars();drawStars();
+      function showLoading() {
+        const el = document.createElement('div'); el.className = 'canvas-loading';
+        el.innerHTML = '<div><div class="ring" aria-hidden="true"></div><span>Рисуем мир…</span> <span class="elapsed">0 с</span></div>';
+        canvas.append(el); canvas.setAttribute('aria-busy', 'true');
+        const started = Date.now();
+        const timer = setInterval(() => { el.querySelector('.elapsed').textContent = Math.round((Date.now() - started) / 1000) + ' с'; }, 1000);
+        return () => { clearInterval(timer); el.remove(); canvas.setAttribute('aria-busy', 'false'); };
+      }
+
+      function render(text, imageSrc) {
+        canvas.replaceChildren();
+        let visual;
+        if (imageSrc) { visual = new Image(); visual.alt = text; visual.src = imageSrc; }
+        else visual = drawDemo(text);
+        const meta = document.createElement('div'); meta.className = 'canvas-meta';
+        meta.innerHTML = `<div class="live${imageSrc ? '' : ' demo'}"></div><h3></h3>`;
+        meta.querySelector('.live').textContent = imageSrc ? model.dataset.label + ' · ' + style.textContent : 'Демо-сцена · ' + style.textContent;
+        meta.querySelector('h3').textContent = text;
+        const tools = document.createElement('div'); tools.className = 'canvas-tools';
+        const dl = document.createElement('button'); dl.type = 'button'; dl.className = 'icon-btn'; dl.textContent = 'Скачать';
+        dl.onclick = () => { const a = document.createElement('a'); a.download = 'ii-bot-world.png'; a.href = imageSrc || visual.toDataURL('image/png'); a.click(); };
+        const copy = document.createElement('button'); copy.type = 'button'; copy.className = 'icon-btn'; copy.textContent = 'Копировать'; copy.setAttribute('aria-label', 'Скопировать описание');
+        copy.onclick = async () => { try { await navigator.clipboard.writeText(text); toast('Описание скопировано'); } catch { toast('Не удалось скопировать'); } };
+        tools.append(copy, dl);
+        canvas.append(visual, meta, tools);
+      }
+
+      function showNotice(html) { notice.innerHTML = html; notice.hidden = !html; }
+
+      async function createScene() {
+        const text = prompt.value.trim();
+        if (text.length < 3) { toast('Сначала опишите свой мир'); prompt.focus(); return; }
+        if (busy) return;
+        busy = true;
+        const btn = $('#create-button'); btn.classList.add('generating'); btn.disabled = true;
+        const stop = showLoading();
+        let image = null;
+        try {
+          if (aiAvailable !== false) {
+            const res = await fetch('/api/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: text, model: model.dataset.model, style: style.dataset.style }) });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && data.image) { image = data.image; setStatus('live'); showNotice(''); }
+            else if (data.code === 'gateway_setup_required') {
+              setStatus('demo');
+              showNotice('ИИ-генерация не активирована: владельцу сайта нужно <a href="https://vercel.com/docs/ai-gateway" target="_blank" rel="noopener">включить AI Gateway на Vercel</a>. Пока показываем демо-сцену.');
+            } else toast(data.error || 'Генерация не удалась — показываем демо-сцену');
+          }
+        } catch { toast('Нет связи с сервером — показываем демо-сцену'); }
+        stop();
+        render(text, image);
+        btn.classList.remove('generating'); btn.disabled = false; busy = false;
+        save({ prompt: text, model: model.dataset.model, label: image ? model.dataset.label : 'Демо', style: style.dataset.style, date: new Intl.DateTimeFormat('ru', { dateStyle: 'short', timeStyle: 'short' }).format(new Date()) });
+        toast(image ? 'Изображение готово' : 'Демо-мир создан');
+      }
+
+      models.forEach((m) => m.onclick = () => { selectModel(m); $('#create').scrollIntoView({ behavior: 'smooth' }); });
+      styles.forEach((s) => s.onclick = () => { style = pick(styles, s); });
+      prompt.oninput = syncCount;
+      prompt.onkeydown = (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); createScene(); } };
+      $$('[data-prompt]').forEach((b) => b.onclick = () => { prompt.value = b.dataset.prompt; syncCount(); prompt.focus(); });
+      $('#studio-form').onsubmit = (e) => { e.preventDefault(); createScene(); };
+      $('#clear-history').onclick = () => { try { localStorage.removeItem(historyKey); } catch {} renderHistory(); toast('История очищена'); };
+
+      const cards = $$('.glass-card'), applyTip = $('#apply-tip');
+      cards.forEach((card) => card.onclick = () => { pick(cards, card); tip = card.dataset.add; $('#reply-text').textContent = `${card.dataset.name}: ${card.dataset.reply}`; applyTip.hidden = false; });
+      applyTip.onclick = () => { if (!tip) return; const base = prompt.value.trim(); prompt.value = (base ? base.replace(/[.,;\s]+$/, '') + ', ' : '') + tip; prompt.value = prompt.value.slice(0, 400); syncCount(); $('#create').scrollIntoView({ behavior: 'smooth' }); prompt.focus({ preventScroll: true }); toast('Совет добавлен'); };
+
+      const navs = $$('.nav-btn');
+      navs.forEach((b) => b.onclick = () => document.getElementById(b.dataset.target).scrollIntoView({ behavior: 'smooth' }));
+      const observer = new IntersectionObserver((entries) => {
+        for (const en of entries) if (en.isIntersecting) navs.forEach((b) => b.classList.toggle('active', b.dataset.target === en.target.id || (en.target.id === 'history' && b.dataset.target === 'city')));
+      }, { rootMargin: '-45% 0px -50% 0px' });
+      ['top', 'models', 'create', 'city', 'history'].forEach((id) => observer.observe(document.getElementById(id)));
+
+      renderHistory();
+      status.textContent = 'Готов к работе'; status.dataset.state = 'live';
+
+      const stars = $('#stars'), ctx = stars.getContext('2d'); let dots = [];
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function resize() { stars.width = innerWidth * devicePixelRatio; stars.height = innerHeight * devicePixelRatio; dots = Array.from({ length: Math.min(110, Math.floor(innerWidth / 9)) }, () => ({ x: Math.random() * stars.width, y: Math.random() * stars.height, r: Math.random() * 1.3 * devicePixelRatio, a: Math.random() * .5 + .15, dx: (Math.random() - .5) * .08 * devicePixelRatio })); }
+      function draw() { ctx.clearRect(0, 0, stars.width, stars.height); for (const d of dots) { d.x = (d.x + d.dx + stars.width) % stars.width; ctx.globalAlpha = d.a; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 7); ctx.fill(); } if (!still) requestAnimationFrame(draw); }
+      addEventListener('resize', resize); resize(); draw();
     })();
   </script>
 </body>
