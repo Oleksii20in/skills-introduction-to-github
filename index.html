@@ -7,6 +7,10 @@
   <meta name="description" content="ИИ БОТ №1 — творческая мастерская: опишите мир словами и получите изображение от лучших моделей генерации.">
   <meta property="og:title" content="ИИ БОТ №1 — Творческая вселенная">
   <meta property="og:description" content="Опишите мир словами — получите изображение.">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>ИИ БОТ №1 — Творческая вселенная</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g'%3E%3Cstop stop-color='%23b79cff'/%3E%3Cstop offset='1' stop-color='%2379ead7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%23090a12'/%3E%3Ccircle cx='32' cy='32' r='14' fill='url(%23g)'/%3E%3C/svg%3E">
   <style>
@@ -140,9 +144,24 @@
     .nav-btn.active,.nav-btn:hover{color:var(--ink);background:rgba(183,156,255,.14)}
     .toast{position:fixed;z-index:30;left:50%;bottom:94px;max-width:calc(100% - 32px);transform:translate(-50%,30px);padding:11px 16px;border:1px solid var(--line);border-radius:16px;background:#202031;color:var(--ink);font-size:13px;opacity:0;pointer-events:none;transition:.25s}
     .toast.show{opacity:1;transform:translate(-50%,0)}
+    .session-bar{display:grid;grid-template-columns:1.4fr repeat(3,auto);gap:8px;margin:-28px 0 0;border:1px solid var(--line);border-radius:18px;padding:10px;background:rgba(18,18,31,.72);backdrop-filter:blur(14px)}
+    .session-bar strong{align-self:center;padding:0 8px;font-size:12px}.session-metric{min-width:92px;padding:8px 10px;border-left:1px solid var(--line);text-align:center}.session-metric span{display:block;color:#77778a;font-size:9px;text-transform:uppercase;letter-spacing:.12em}.session-metric b{font-size:13px}
+    .challenge{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;margin:38px 0 -38px;padding:15px 18px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(100deg,rgba(183,156,255,.09),rgba(121,234,215,.035))}
+    .challenge-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:rgba(255,255,255,.06);font-size:20px}.challenge strong{display:block;font-size:13px}.challenge small{color:var(--muted)}
+    .challenge button{white-space:nowrap}
+    .collection-tabs{display:flex;gap:7px}.collection-tabs button[aria-pressed="true"]{background:var(--ink);color:#10111a;border-color:var(--ink)}
+    .favorite-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.favorite-grid:empty{display:none}
+    .favorite-card{padding:16px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.025)}
+    .favorite-card strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px}.favorite-card small{display:block;margin:5px 0 10px;color:var(--muted)}
+    .favorite-card .card-actions{display:flex;gap:7px}.favorite-card button{flex:1}
+    .canvas.stage-focus{position:fixed;z-index:100;inset:18px;width:auto;height:auto;aspect-ratio:auto;border-radius:24px;box-shadow:0 0 0 999px rgba(5,5,10,.92);animation:stageIn .28s ease both}
+    .canvas.stage-focus .canvas-meta{padding-bottom:28px}.canvas.stage-focus .canvas-meta h3{max-width:70%;font-size:clamp(22px,4vw,42px)}
+    @keyframes stageIn{from{opacity:0;transform:scale(.96)}}
+    .stage-focus-tools{position:fixed;z-index:101}
+    .canvas-shortcuts{position:absolute;left:14px;top:14px;z-index:3;display:flex;gap:6px}.canvas-shortcuts span{padding:5px 8px;border:1px solid rgba(255,255,255,.12);border-radius:8px;background:rgba(8,9,16,.64);color:#b9b9c8;font-size:9px;letter-spacing:.06em}
 
-    @media(max-width:900px){.hero{grid-template-columns:1fr .8fr}.orbital{height:420px}.model-grid{grid-template-columns:repeat(2,1fr)}.studio{grid-template-columns:1fr}.city-grid{grid-template-columns:repeat(2,1fr)}.history-grid{grid-template-columns:repeat(2,1fr)}}
-    @media(max-width:620px){.shell{width:calc(100% - 28px)}.topbar{height:68px}.hero{min-height:auto;padding:40px 0 60px;grid-template-columns:1fr}.orbital{display:none}.hero-copy{font-size:15px}.hero-actions .button{flex:1}.section{padding-top:72px}.section-heading{align-items:start;flex-direction:column}.section-heading p{text-align:left}.model-grid{grid-template-columns:1fr 1fr}.model{min-height:140px;padding:15px}.model strong{font-size:14px}.studio-panel{padding:16px}.create-bar{align-items:stretch;flex-direction:column}.create-bar .button{width:100%}.city-grid,.history-grid{grid-template-columns:1fr}.glass-card{min-height:auto}.reply{flex-direction:column;align-items:stretch}.dock-wrap{bottom:10px}.dock{width:calc(100% - 20px)}.nav-btn{flex:1;width:auto}}
+    @media(max-width:900px){.hero{grid-template-columns:1fr .8fr}.orbital{height:420px}.model-grid{grid-template-columns:repeat(2,1fr)}.studio{grid-template-columns:1fr}.city-grid{grid-template-columns:repeat(2,1fr)}.history-grid,.favorite-grid{grid-template-columns:repeat(2,1fr)}.session-bar{grid-template-columns:1.2fr repeat(3,auto)}}
+    @media(max-width:620px){.shell{width:calc(100% - 28px)}.topbar{height:68px}.session-bar{grid-template-columns:1fr 1fr 1fr;margin-top:0}.session-bar strong{grid-column:1/-1;text-align:center;padding:4px}.session-metric{min-width:0;border-left:0;border-top:1px solid var(--line)}.session-metric:nth-of-type(4){display:none}.challenge{grid-template-columns:auto 1fr;margin:28px 0 -28px}.challenge button{grid-column:1/-1;width:100%}.hero{min-height:auto;padding:40px 0 60px;grid-template-columns:1fr}.orbital{display:none}.hero-copy{font-size:15px}.hero-actions .button{flex:1}.section{padding-top:72px}.section-heading{align-items:start;flex-direction:column}.section-heading p{text-align:left}.model-grid{grid-template-columns:1fr 1fr}.model{min-height:140px;padding:15px}.model strong{font-size:14px}.studio-panel{padding:16px}.create-bar{align-items:stretch;flex-direction:column}.create-bar .button{width:100%}.city-grid,.history-grid,.favorite-grid{grid-template-columns:1fr}.glass-card{min-height:auto}.reply{flex-direction:column;align-items:stretch}.dock-wrap{bottom:10px}.dock{width:calc(100% - 20px)}.nav-btn{flex:1;width:auto}.canvas.stage-focus{inset:8px;border-radius:18px}.collection-tabs{width:100%}.collection-tabs button{flex:1}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition:none!important}}
   </style>
 </head>
@@ -152,6 +171,12 @@
     <a class="brand" href="#top" aria-label="ИИ БОТ №1, на главную"><span class="brand-mark"><i></i></span><span>ИИ БОТ №1</span></a>
     <div class="status-chip" id="status" data-state="checking">Проверка ядра…</div>
   </header>
+  <div class="session-bar shell" aria-label="Творческая сессия">
+    <strong id="session-title">Творческая сессия · День 1</strong>
+    <div class="session-metric"><span>Миров</span><b id="world-count">0</b></div>
+    <div class="session-metric"><span>Избранное</span><b id="favorite-count">0</b></div>
+    <div class="session-metric"><span>Лучший стиль</span><b id="top-style">Кино</b></div>
+  </div>
 
   <main id="top">
     <section class="hero shell" aria-labelledby="hero-title">
@@ -168,6 +193,11 @@
       </div>
     </section>
     <div class="marquee" aria-hidden="true"><div class="marquee-track"><span><b>✦</b> Визуальные идеи</span><span><b>✦</b> Сторителлинг</span><span><b>✦</b> Генеративные миры</span><span><b>✦</b> Креативный движок</span><span><b>✦</b> Визуальные идеи</span><span><b>✦</b> Сторителлинг</span><span><b>✦</b> Генеративные миры</span><span><b>✦</b> Креативный движок</span></div></div>
+    <div class="challenge shell" id="daily-challenge">
+      <div class="challenge-icon" aria-hidden="true">✦</div>
+      <div><strong>Вызов дня</strong><small id="challenge-text">Создай мир без обычного неба.</small></div>
+      <button class="button alt small" type="button" id="accept-challenge">Принять вызов</button>
+    </div>
 
     <section class="section shell" id="models" aria-labelledby="models-title">
       <div class="section-heading"><h2 id="models-title">Выбери<br>модель</h2><p>Каждая модель видит мир по-своему. Нажмите на карточку — и она станет вашим кистью.</p></div>
@@ -240,8 +270,16 @@
     </section>
 
     <section class="section shell" id="history" aria-labelledby="history-title">
-      <div class="section-heading"><h2 id="history-title">Недавние<br>миры</h2><button class="button alt small" id="clear-history" type="button">Очистить историю</button></div>
+      <div class="section-heading">
+        <h2 id="history-title">Твоя<br>коллекция</h2>
+        <div class="collection-tabs" aria-label="Коллекция">
+          <button class="button alt small" type="button" data-collection="history" aria-pressed="true">Недавние</button>
+          <button class="button alt small" type="button" data-collection="favorites" aria-pressed="false">Избранное</button>
+          <button class="button alt small" type="button" id="clear-history" hidden>Очистить</button>
+        </div>
+      </div>
       <div class="history-grid" id="history-list"></div>
+      <div class="favorite-grid" id="favorite-list"></div>
     </section>
   </main>
 
@@ -259,9 +297,10 @@
       const $ = (s) => document.querySelector(s);
       const $$ = (s) => [...document.querySelectorAll(s)];
       const historyKey = 'ii-bot-worlds-v3';
+      const favoriteKey = 'ii-bot-favorites-v1';
       const models = $$('.model'), styles = $$('#styles .chip');
       const prompt = $('#prompt'), canvas = $('#canvas'), count = $('#count'), notice = $('#notice'), status = $('#status');
-      let model = models[0], style = styles[0], busy = false, aiAvailable = null, tip = null;
+      let model = models[0], style = styles[0], busy = false, aiAvailable = null, tip = null, lastCreated = null, currentCollection = 'history';
 
       function toast(text) { const el = $('#toast'); el.textContent = text; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2800); }
       function setStatus(state) {
@@ -290,7 +329,69 @@
       }
 
       function getHistory() { try { return JSON.parse(localStorage.getItem(historyKey) || '[]').slice(0, 9); } catch { return []; } }
-      function save(item) { try { localStorage.setItem(historyKey, JSON.stringify([item, ...getHistory()].slice(0, 9))); } catch {} renderHistory(); }
+      function getFavorites() { try { return JSON.parse(localStorage.getItem(favoriteKey) || '[]').slice(0, 12); } catch { return []; } }
+      function save(item) { try { localStorage.setItem(historyKey, JSON.stringify([item, ...getHistory()].slice(0, 9))); } catch {} renderHistory(); updateSessionStats(); }
+      function saveFavorite(item) {
+        const favorites = getFavorites();
+        if (favorites.some((entry) => entry.prompt === item.prompt && entry.model === item.model)) {
+          toast('Этот мир уже в избранном');
+          return;
+        }
+        try {
+          localStorage.setItem(favoriteKey, JSON.stringify([item, ...favorites].slice(0, 12)));
+          renderFavorites();
+          updateSessionStats();
+          toast('Мир сохранён в избранное');
+        } catch {
+          toast('Не удалось сохранить избранное');
+        }
+      }
+      function updateSessionStats() {
+        const history = getHistory(), favorites = getFavorites();
+        $('#world-count').textContent = history.length;
+        $('#favorite-count').textContent = favorites.length;
+        const styleCounts = history.reduce((counts, item) => {
+          counts[item.style] = (counts[item.style] || 0) + 1;
+          return counts;
+        }, {});
+        const topStyle = Object.entries(styleCounts).sort((a, b) => b[1] - a[1])[0]?.[0];
+        const styleLabels = { cinematic: 'Кино', photo: 'Фото', anime: 'Аниме', watercolor: 'Акварель', neon: 'Неон', clay: 'Пластилин' };
+        $('#top-style').textContent = styleLabels[topStyle] || 'Кино';
+        const start = new Date('2026-12-19T00:00:00');
+        const day = Math.max(1, Math.floor((Date.now() - start) / 86400000) + 1);
+        $('#session-title').textContent = `Творческая сессия · День ${day}`;
+      }
+      function renderFavorites() {
+        const box = $('#favorite-list'), favorites = getFavorites();
+        box.replaceChildren();
+        if (!favorites.length) {
+          box.innerHTML = '<div class="history-row history-empty"><div><strong>Избранных миров пока нет</strong><small>Нажмите ★ в мастерской после создания сцены.</small></div></div>';
+          return;
+        }
+        for (const item of favorites) {
+          const card = document.createElement('article');
+          card.className = 'favorite-card';
+          card.innerHTML = '<strong></strong><small></small><div class="card-actions"><button class="button alt small repeat-favorite" type="button">Повторить</button><button class="button alt small remove-favorite" type="button" aria-label="Удалить из избранного">Удалить</button></div>';
+          card.querySelector('strong').textContent = item.prompt;
+          card.querySelector('small').textContent = `${item.label} · ${item.styleLabel}`;
+          card.querySelector('.repeat-favorite').onclick = () => {
+            prompt.value = item.prompt;
+            syncCount();
+            updateIngredients();
+            selectModel(models.find((m) => m.dataset.model === item.model) || models[0]);
+            style = pick(styles, styles.find((s) => s.dataset.style === item.style) || styles[0]);
+            $('#create').scrollIntoView({ behavior: 'smooth' });
+          };
+          card.querySelector('.remove-favorite').onclick = () => {
+            const remaining = getFavorites().filter((entry) => !(entry.prompt === item.prompt && entry.model === item.model));
+            localStorage.setItem(favoriteKey, JSON.stringify(remaining));
+            renderFavorites();
+            updateSessionStats();
+            toast('Удалено из избранного');
+          };
+          box.append(card);
+        }
+      }
       function renderHistory() {
         const box = $('#history-list'), items = getHistory();
         box.replaceChildren();
@@ -313,6 +414,7 @@
           };
           row.append(text, btn); box.append(row);
         }
+        updateSessionStats();
       }
 
       function hash(text) { let h = 2166136261; for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619) >>> 0; return h; }
@@ -352,6 +454,12 @@
         return c;
       }
 
+      function toggleStageFocus(force) {
+        const next = typeof force === 'boolean' ? force : !canvas.classList.contains('stage-focus');
+        canvas.classList.toggle('stage-focus', next);
+        document.body.style.overflow = next ? 'hidden' : '';
+        if (next) toast('Полноэкранный режим · Esc для выхода');
+      }
       function showLoading() {
         const el = document.createElement('div'); el.className = 'canvas-loading';
         el.innerHTML = '<div><div class="ring" aria-hidden="true"></div><span>Рисуем мир…</span> <span class="elapsed">0 с</span></div>';
@@ -362,6 +470,13 @@
       }
 
       function render(text, imageSrc) {
+        lastCreated = {
+          prompt: text,
+          model: model.dataset.model,
+          label: model.dataset.label,
+          style: style.dataset.style,
+          styleLabel: style.textContent,
+        };
         canvas.replaceChildren();
         let visual;
         if (imageSrc) { visual = new Image(); visual.alt = text; visual.src = imageSrc; }
@@ -370,13 +485,30 @@
         meta.innerHTML = `<div class="live${imageSrc ? '' : ' demo'}"></div><h3></h3>`;
         meta.querySelector('.live').textContent = imageSrc ? model.dataset.label + ' · ' + style.textContent : 'Демо-сцена · ' + style.textContent;
         meta.querySelector('h3').textContent = text;
+        const shortcuts = document.createElement('div'); shortcuts.className = 'canvas-shortcuts';
+        shortcuts.innerHTML = '<span>F · экран</span><span>★ · избранное</span>';
         const tools = document.createElement('div'); tools.className = 'canvas-tools';
+        const favorite = document.createElement('button'); favorite.type = 'button'; favorite.className = 'icon-btn'; favorite.textContent = '★';
+        favorite.setAttribute('aria-label', 'Добавить в избранное');
+        favorite.onclick = () => { if (lastCreated) saveFavorite(lastCreated); };
+        const focus = document.createElement('button'); focus.type = 'button'; focus.className = 'icon-btn'; focus.textContent = '⛶';
+        focus.setAttribute('aria-label', 'Полноэкранный просмотр');
+        focus.onclick = toggleStageFocus;
+        tools.append(favorite, focus);
         const dl = document.createElement('button'); dl.type = 'button'; dl.className = 'icon-btn'; dl.textContent = 'Скачать';
         dl.onclick = () => { const a = document.createElement('a'); a.download = 'ii-bot-world.png'; a.href = imageSrc || visual.toDataURL('image/png'); a.click(); };
         const copy = document.createElement('button'); copy.type = 'button'; copy.className = 'icon-btn'; copy.textContent = 'Копировать'; copy.setAttribute('aria-label', 'Скопировать описание');
         copy.onclick = async () => { try { await navigator.clipboard.writeText(text); toast('Описание скопировано'); } catch { toast('Не удалось скопировать'); } };
-        tools.append(copy, dl);
-        canvas.append(visual, meta, tools);
+        const share = document.createElement('button'); share.type = 'button'; share.className = 'icon-btn'; share.textContent = 'Поделиться'; share.setAttribute('aria-label', 'Поделиться сценой');
+        share.onclick = async () => {
+          const data = { title: 'ИИ БОТ №1', text: text, url: location.href };
+          try {
+            if (navigator.share) await navigator.share(data);
+            else { await navigator.clipboard.writeText(text); toast('Описание скопировано для отправки'); }
+          } catch {}
+        };
+        tools.append(copy, dl, share);
+        canvas.append(visual, shortcuts, meta, tools);
       }
 
       function showNotice(html) { notice.innerHTML = html; notice.hidden = !html; }
@@ -427,7 +559,27 @@
         toast("Идея готова — можно изменить её перед генерацией");
       };
       $('#studio-form').onsubmit = (e) => { e.preventDefault(); createScene(); };
-      $('#clear-history').onclick = () => { try { localStorage.removeItem(historyKey); } catch {} renderHistory(); toast('История очищена'); };
+      $$('[data-collection]').forEach((button) => {
+        button.onclick = () => {
+          $$('[data-collection]').forEach((tab) => tab.setAttribute('aria-pressed', String(tab === button)));
+          currentCollection = button.dataset.collection;
+          const showingHistory = currentCollection === 'history';
+          $('#history-list').hidden = !showingHistory;
+          $('#favorite-list').hidden = showingHistory;
+          $('#clear-history').hidden = showingHistory ? getHistory().length === 0 : getFavorites().length === 0;
+          if (!showingHistory) renderFavorites();
+        };
+      });
+      $('#clear-history').onclick = () => {
+        try {
+          if (currentCollection === 'history') localStorage.removeItem(historyKey);
+          else localStorage.removeItem(favoriteKey);
+        } catch {}
+        renderHistory();
+        renderFavorites();
+        updateSessionStats();
+        toast(currentCollection === 'history' ? 'История очищена' : 'Избранное очищено');
+      };
 
       const cards = $$('.glass-card'), applyTip = $('#apply-tip');
       cards.forEach((card) => card.onclick = () => { pick(cards, card); tip = card.dataset.add; $('#reply-text').textContent = `${card.dataset.name}: ${card.dataset.reply}`; applyTip.hidden = false; });
@@ -441,8 +593,46 @@
       ['top', 'models', 'create', 'city', 'history'].forEach((id) => observer.observe(document.getElementById(id)));
 
       renderHistory();
+      renderFavorites();
       setStatus('checking');
       updateIngredients();
+      $('#favorite-list').hidden = true;
+
+      const challengePrompts = [
+        'Фантастический мир без обычного неба, гигантская плавающая луна и один маленький охранник',
+        'Город будущего в 6 утра, когда все экраны погасли и проснулся только один робот',
+        'Библиотека внутри гигантского дерева, медузообразные книги и мягкий бирюзовый свет',
+        'Одинокий сад на Марсе после дождя, розовые цветы и отражение далёкой Земли',
+        'Подводный поезд в неоновой глубине, пассажир с акварельным зонтиком',
+        'Древняя мастерская роботов на облаках, золотая пыль и закат',
+      ];
+      const daySeed = Math.floor(Date.now() / 86400000) % challengePrompts.length;
+      $('#challenge-text').textContent = challengePrompts[daySeed];
+      $('#accept-challenge').onclick = () => {
+        prompt.value = challengePrompts[daySeed];
+        syncCount();
+        updateIngredients();
+        $('#create').scrollIntoView({ behavior: 'smooth' });
+        prompt.focus({ preventScroll: true });
+        toast('Вызов принят');
+      };
+
+      addEventListener('keydown', (event) => {
+        const typing = /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName);
+        if (event.key === 'Escape' && canvas.classList.contains('stage-focus')) toggleStageFocus(false);
+        if (!typing && event.key.toLowerCase() === 'f') {
+          if ($('#canvas').querySelector('img, canvas')) toggleStageFocus();
+        }
+        if (!typing && event.key === '/') {
+          event.preventEvent?.();
+          event.preventDefault();
+          prompt.focus();
+        }
+      });
+
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      }
 
       const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (!reduceMotion && 'IntersectionObserver' in window) {
