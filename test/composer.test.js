@@ -28,3 +28,13 @@ test("layer ordering respects boundaries and rendering follows that order", () =
   drawLayers(ctx, layers);
   assert.deepEqual(drawn, [["front", -30, -40, 60, 80], ["back", -5, -10, 10, 20]]);
 });
+
+test("rendering applies brightness per layer and defaults old projects to neutral", () => {
+  const filters = [];
+  const ctx = { filter: "none", save() {}, restore() {}, translate() {}, rotate() {}, drawImage() { filters.push(this.filter); } };
+  drawLayers(ctx, [
+    { image: "one", x: 0, y: 0, width: 10, height: 10, scale: 1, rotation: 0, brightness: 130 },
+    { image: "two", x: 0, y: 0, width: 10, height: 10, scale: 1, rotation: 0 },
+  ]);
+  assert.deepEqual(filters, ["brightness(130%)", "brightness(100%)"]);
+});

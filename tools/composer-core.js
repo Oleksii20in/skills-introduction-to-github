@@ -28,6 +28,7 @@ export function drawLayers(ctx, layers) {
     ctx.save();
     ctx.translate(layer.x, layer.y);
     ctx.rotate(layer.rotation * Math.PI / 180);
+    if ("filter" in ctx) ctx.filter = `brightness(${layer.brightness ?? 100}%)`;
     ctx.drawImage(layer.image, -layer.width * layer.scale / 2, -layer.height * layer.scale / 2,
       layer.width * layer.scale, layer.height * layer.scale);
     ctx.restore();

@@ -54,6 +54,11 @@ async function refresh() {
       build.className = "button alt small";
       build.textContent = message("В конструктор", "Add to builder");
       build.addEventListener("click", () => document.dispatchEvent(new CustomEvent("workshop:composer-add", { detail: item })));
+      const cutout = document.createElement("button");
+      cutout.type = "button";
+      cutout.className = "button alt small";
+      cutout.textContent = message("Вырезать", "Cut out");
+      cutout.addEventListener("click", () => document.dispatchEvent(new CustomEvent("workshop:cutout-image", { detail: item })));
       const remove = document.createElement("button");
       remove.type = "button";
       remove.className = "button alt small";
@@ -69,7 +74,7 @@ async function refresh() {
         }
       });
       if (!item.uploaded) actions.append(open);
-      actions.append(build, share, remove);
+      actions.append(build, cutout, share, remove);
       const purpose = document.createElement("select");
       purpose.setAttribute("aria-label", message("Как использовать изображение", "How to use the image"));
       for (const [value, ru, en] of [["edit", "Редактировать", "Edit"], ["character", "Создать сцену с персонажем", "Create a character scene"], ["merch", "Примерить на мерч", "Create a merch mockup"]]) {

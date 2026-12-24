@@ -38,10 +38,19 @@ async function transaction(mode, action) {
   });
 }
 
-export function saveProject(project) {
-  return transaction("readwrite", (store) => store.put(project, "current"));
+export function saveProject(project, key = "current", overwrite = true) {
+  return transaction("readwrite", (store) => overwrite ? store.put(project, key) : store.add(project, key));
 }
 
-export function loadProject() {
-  return transaction("readonly", (store) => store.get("current"));
+export function loadProject(key = "current") {
+  return transaction("readonly", (store) => store.get(key));
+}
+
+export async function listProjects() {
+  const keys = await transaction("readonly", (store) => store.getAllKeys());
+  return keys.filter((key) => typeof key === "string" && (key === "current" || key.startsWith("project:")));
+}
+
+export function deleteProject(key) {
+  return transaction("readwrite", (store) => store.delete(key));
 }
