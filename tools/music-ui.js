@@ -8,12 +8,60 @@ const status = document.querySelector("#music-status");
 const results = document.querySelector("#music-results");
 const player = document.querySelector("#music-player");
 const stop = document.querySelector("#music-stop");
+const localFile = document.querySelector("#local-media-file");
+const localStatus = document.querySelector("#local-media-status");
+const audio = document.querySelector("#local-audio");
+const video = document.querySelector("#local-video");
+let localUrl;
 let controller;
 
 function stopMusic() {
   player.replaceChildren();
+  for (const media of [audio, video]) {
+    media.pause();
+    media.removeAttribute("src");
+    media.load();
+    media.hidden = true;
+  }
+  if (localUrl) URL.revokeObjectURL(localUrl);
+  localUrl = undefined;
+  localFile.value = "";
+  localStatus.textContent = "";
   stop.hidden = true;
 }
+
+localFile.addEventListener("change", () => {
+  const file = localFile.files[0];
+  if (!file) return;
+  if (!file.size || (!file.type.startsWith("audio/") && !file.type.startsWith("video/"))) {
+    localFile.value = "";
+    localStatus.textContent = message("Выберите непустой аудио- или видеофайл.", "Choose a non-empty audio or video file.");
+    return;
+  }
+  stopMusic();
+  try {
+    localUrl = URL.createObjectURL(file);
+    const media = file.type.startsWith("video/") ? video : audio;
+    media.src = localUrl;
+    media.hidden = false;
+    stop.hidden = false;
+    localStatus.textContent = message("Файл готов. Нажмите воспроизведение.", "File ready. Press play.");
+  } catch {
+    stopMusic();
+    localStatus.textContent = message("Не удалось открыть файл на устройстве.", "Could not open the file on this device.");
+  }
+});
+for (const media of [audio, video]) {
+  media.addEventListener("play", () => {
+    player.replaceChildren();
+    (media === audio ? video : audio).pause();
+    document.dispatchEvent(new Event("music:play"));
+  });
+  media.addEventListener("error", () => {
+    if (media.getAttribute("src")) localStatus.textContent = message("Браузер не смог воспроизвести этот файл или формат.", "The browser could not play this file or format.");
+  });
+}
+window.addEventListener("pagehide", stopMusic);
 
 toggle.addEventListener("click", () => {
   panel.hidden = !panel.hidden;
@@ -76,6 +124,7 @@ form.addEventListener("submit", async (event) => {
       artist.textContent = track.artist;
       button.append(title, artist);
       button.addEventListener("click", () => {
+        stopMusic();
         document.dispatchEvent(new Event("music:play"));
         const embed = new URL("https://w.soundcloud.com/player/");
         embed.searchParams.set("url", url.href);

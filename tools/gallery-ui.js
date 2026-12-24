@@ -23,6 +23,13 @@ async function refresh() {
       image.src = item.image;
       image.alt = item.prompt;
       image.loading = "lazy";
+      const frame = document.createElement("div");
+      frame.className = "art-frame";
+      const mark = document.createElement("span");
+      mark.className = "op-mark";
+      mark.setAttribute("aria-hidden", "true");
+      mark.textContent = "O.p";
+      frame.append(image, mark);
       const caption = document.createElement("div");
       caption.className = "gallery-caption";
       const title = document.createElement("strong");
@@ -37,6 +44,11 @@ async function refresh() {
       open.className = "button alt small";
       open.textContent = message("Открыть", "Open");
       open.addEventListener("click", () => document.dispatchEvent(new CustomEvent("workshop:open-image", { detail: item })));
+      const share = document.createElement("button");
+      share.type = "button";
+      share.className = "button alt small";
+      share.textContent = message("Поделиться", "Share");
+      share.addEventListener("click", () => document.dispatchEvent(new CustomEvent("workshop:share-image", { detail: item })));
       const remove = document.createElement("button");
       remove.type = "button";
       remove.className = "button alt small";
@@ -52,7 +64,7 @@ async function refresh() {
         }
       });
       if (!item.uploaded) actions.append(open);
-      actions.append(remove);
+      actions.append(share, remove);
       const purpose = document.createElement("select");
       purpose.setAttribute("aria-label", message("Как использовать изображение", "How to use the image"));
       for (const [value, ru, en] of [["edit", "Редактировать", "Edit"], ["character", "Создать сцену с персонажем", "Create a character scene"], ["merch", "Примерить на мерч", "Create a merch mockup"]]) {
@@ -67,7 +79,7 @@ async function refresh() {
       use.textContent = message("Использовать", "Use");
       use.addEventListener("click", () => document.dispatchEvent(new CustomEvent("workshop:use-reference", { detail: { item, kind: purpose.value } })));
       caption.append(title, info, purpose, use, actions);
-      card.append(image, caption);
+      card.append(frame, caption);
       grid.append(card);
     }
     if (!result.items.length) {

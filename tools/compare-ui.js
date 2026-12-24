@@ -55,7 +55,14 @@ form.addEventListener("submit", async (event) => {
       const image = document.createElement("img");
       image.src = data.image;
       image.alt = prompt;
-      state.replaceWith(image);
+      const frame = document.createElement("div");
+      frame.className = "art-frame";
+      const mark = document.createElement("span");
+      mark.className = "op-mark";
+      mark.setAttribute("aria-hidden", "true");
+      mark.textContent = "O.p";
+      frame.append(image, mark);
+      state.replaceWith(frame);
       document.dispatchEvent(new CustomEvent("workshop:created", {
         detail: { image: data.image, prompt, model: model.dataset.model, label: model.dataset.label, style: selectedStyle, world: selectedWorld, createdAt: Date.now() },
       }));
