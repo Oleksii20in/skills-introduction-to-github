@@ -102,8 +102,8 @@ upload.addEventListener("change", async () => {
   const file = upload.files[0];
   upload.value = "";
   if (!file) return;
-  if (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || file.size > 2.5 * 1024 * 1024 || !file.size) {
-    showStatus("Выберите PNG, JPEG или WebP размером до 2,5 МБ.", "Choose a PNG, JPEG, or WebP up to 2.5 MB.");
+  if (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || !file.size) {
+    showStatus("Выберите непустое изображение PNG, JPEG или WebP.", "Choose a non-empty PNG, JPEG, or WebP image.");
     return;
   }
   try {

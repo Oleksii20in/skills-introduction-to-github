@@ -100,6 +100,9 @@
     .model-dot{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center}
     .model[aria-pressed="true"] .model-dot::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
     .model strong{display:block;font:800 17px var(--display);letter-spacing:-.02em}.model small{color:var(--muted)}
+    #models .model-grid{grid-template-columns:1fr;max-width:680px}
+    .muse-mark{width:64px;height:64px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.3);border-radius:22px;background:radial-gradient(circle at 30% 25%,#fff5ff,#e6a8ed 32%,#8f70c7 70%,#303461);box-shadow:0 0 34px rgba(225,180,255,.35);font-size:30px;color:#fff}
+    .model.muse{min-height:180px;background:linear-gradient(125deg,rgba(239,145,205,.18),rgba(121,234,215,.08)),var(--glass)}
 
     .studio{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:14px}
     .studio-panel,.canvas-panel{border:1px solid var(--line);border-radius:32px;background:linear-gradient(145deg,rgba(244,144,207,.1),transparent 48%),var(--glass);backdrop-filter:blur(18px)}
@@ -233,8 +236,8 @@
       <div>
         <div class="kicker">O.p Studio</div>
         <h1 id="hero-title">Mood<span>Workshop</span></h1>
-        <p class="hero-copy">Опишите идею, выберите модель и создайте свой мир, мангу или дизайн для мерча.</p>
-        <div class="hero-actions"><a class="button" href="#create">Войти в мастерскую <span aria-hidden="true">↗</span></a><a class="button alt" href="#models">Выбрать модель</a><a class="button alt" href="#tools">Инструменты</a></div>
+        <p class="hero-copy">Опишите идею, а O.p Muse поможет создать мир, мангу или дизайн для мерча.</p>
+        <div class="hero-actions"><a class="button" href="#create">Войти в мастерскую <span aria-hidden="true">↗</span></a><a class="button alt" href="#models">Знакомьтесь, Muse</a><a class="button alt" href="#tools">Инструменты</a></div>
         <div class="palette-switcher" role="group" aria-label="Цвет настроения">
           <span>Цвет настроения</span>
           <button type="button" data-palette-choice="cosmic" aria-label="Космос" title="Космос" aria-pressed="true" style="--swatch:linear-gradient(135deg,#ddaaff,#ff9ac9)"></button>
@@ -260,14 +263,9 @@
     </div>
 
     <section class="section shell" id="models" aria-labelledby="models-title">
-      <div class="section-heading"><h2 id="models-title">Выбери<br>модель</h2><p>Каждая модель видит мир по-своему. Выберите ту, которая подходит вашей идее.</p></div>
-      <div class="model-grid" role="group" aria-label="Модели генерации">
-        <button class="model" type="button" data-model="gpt-image" data-label="GPT Image 2" aria-pressed="true"><span class="model-top">OPENAI<span class="model-dot"></span></span><span><strong>GPT Image 2</strong><small>Точное следование описанию</small></span></button>
-        <button class="model" type="button" data-model="flux" data-label="FLUX 3.1" aria-pressed="false"><span class="model-top">BLACK FOREST LABS<span class="model-dot"></span></span><span><strong>FLUX 3.1</strong><small>Фотореализм и детали</small></span></button>
-        <button class="model" type="button" data-model="kling" data-label="Kling Image 4.0" aria-pressed="false"><span class="model-top">KLING AI<span class="model-dot"></span></span><span><strong>Kling Image 4.0</strong><small>Кинематографичные кадры</small></span></button>
-        <button class="model" type="button" data-model="seedream" data-label="Seedream 5.5" aria-pressed="false"><span class="model-top">BYTEDANCE<span class="model-dot"></span></span><span><strong>Seedream 5.5</strong><small>Яркие сцены и цвет</small></span></button>
-        <button class="model" type="button" data-model="recraft" data-label="Recraft V4.1" aria-pressed="false"><span class="model-top">RECRAFT<span class="model-dot"></span></span><span><strong>Recraft V4.1</strong><small>Иллюстрация и стиль</small></span></button>
-        <button class="model" type="button" data-model="grok" data-label="Grok Imagine 2" aria-pressed="false"><span class="model-top">XAI<span class="model-dot"></span></span><span><strong>Grok Imagine 2</strong><small>Смелые образы</small></span></button>
+      <div class="section-heading"><h2 id="models-title">Твоя<br>муза</h2><p>Одна творческая мастерская для миров, персонажей и идей.</p></div>
+      <div class="model-grid">
+        <button class="model muse" type="button" data-model="gpt-image" data-label="O.p Muse" aria-pressed="true"><span class="model-top">YOUR CREATIVE COMPANION <span class="muse-mark" aria-hidden="true">✦</span></span><span><strong>O.p Muse</strong><small>На базе GPT Image 2 от OpenAI</small></span></button>
       </div>
     </section>
 
@@ -319,11 +317,11 @@
             </div>
           </div>
           <div class="create-bar">
-            <div class="selected">Модель: <strong id="selected">GPT Image 2</strong><span class="hint">Ctrl + Enter — создать</span></div>
+            <div class="selected">Модель: <strong id="selected">O.p Muse</strong><span class="hint">Ctrl + Enter — создать</span></div>
             <button class="button" id="create-button" type="submit">Создать сцену <span aria-hidden="true">✦</span></button>
           </div>
-          <p class="generation-note">Генерация может быть платной. Доступность моделей зависит от настроек AI Gateway.</p>
-          <a class="button alt small" href="#compare">Сравнить модели</a>
+          <p class="generation-note">Генерация может быть платной. Доступность зависит от настроек AI Gateway.</p>
+          <a class="button alt small" href="#compare">Сравнить варианты</a>
         </form>
         <div class="canvas-panel">
           <div class="canvas" id="canvas" aria-live="polite" aria-busy="false">
@@ -335,15 +333,11 @@
     </section>
 
     <section class="section shell" id="compare" aria-labelledby="compare-title">
-      <div class="section-heading"><h2 id="compare-title">Сравнить модели</h2><p>Одна идея — два разных взгляда.</p></div>
+      <div class="section-heading"><h2 id="compare-title">Два варианта</h2><p>O.p Muse создаст два варианта одной идеи.</p></div>
       <div class="compare-panel">
         <form class="tool-form" id="compare-form">
           <label>Описание<textarea name="prompt" maxlength="400" required></textarea></label>
           <button class="button alt small" id="compare-from-prompt" type="button">Взять описание из мастерской</button>
-          <div class="compare-fields">
-            <label>Первая модель<select name="first"></select></label>
-            <label>Вторая модель<select name="second"></select></label>
-          </div>
           <p class="generation-note">Два отдельных запроса, каждый может быть платным. Используются стиль и мастерская, выбранные выше; исходное изображение не используется.</p>
           <button class="button" type="submit">Создать два варианта</button>
         </form>
@@ -400,7 +394,7 @@
       <p class="collection-note">Новые изображения хранятся в этом браузере. Очистка данных браузера удалит их; скачивайте важные работы отдельно.</p>
       <button class="button alt small" id="gallery-upload-button" type="button">Загрузить изображение</button>
       <input id="gallery-upload" type="file" accept="image/png,image/jpeg,image/webp" hidden>
-      <p class="collection-note upload-note">PNG, JPEG или WebP до 2,5 МБ. Файл остаётся в браузере до отправки на генерацию.</p>
+      <p class="collection-note upload-note">PNG, JPEG или WebP. Оригинал остаётся в браузере; перед отправкой большой файл будет уменьшен.</p>
       <div class="gallery-grid" id="gallery-list"></div>
       <button class="button alt small" id="gallery-more" type="button" hidden>Показать ещё</button>
       <p class="gallery-status" id="gallery-status" role="status" aria-live="polite"></p>
@@ -419,14 +413,15 @@
   <footer>O.p API · ТВОРЧЕСКАЯ ВСЕЛЕННАЯ</footer>
   <nav class="dock-wrap" aria-label="Разделы"><div class="dock">
     <button class="nav-btn active" type="button" data-target="top">Главная</button>
-    <button class="nav-btn" type="button" data-target="models">Модели</button>
+    <button class="nav-btn" type="button" data-target="models">Muse</button>
     <button class="nav-btn" type="button" data-target="create">Создать</button>
     <button class="nav-btn" type="button" data-target="tools">Инструменты</button>
     <button class="nav-btn" type="button" data-target="history">Коллекция</button>
   </div></nav>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script>
+  <script type="module">
+    import { prepareReferenceImage } from '/tools/image-preparation.js';
     (() => {
       const $ = (s) => document.querySelector(s);
       const $$ = (s) => [...document.querySelectorAll(s)];
@@ -526,6 +521,7 @@
         const world = $$('[data-world]').find((button) => button.dataset.world === item.world);
         if (world) world.click();
         else $('#create').scrollIntoView({ behavior: 'smooth' });
+        if (item.model && item.model !== 'gpt-image') toast('При повторе используется O.p Muse');
       }
       function renderFavorites() {
         const box = $('#favorite-list'), favorites = getFavorites();
@@ -625,11 +621,11 @@
         return () => { clearInterval(timer); el.remove(); canvas.setAttribute('aria-busy', 'false'); };
       }
 
-      function render(text, imageSrc, selectedModel = model, selectedStyle = style, selectedWorld = activeWorld) {
+      function render(text, imageSrc, selectedModel = model, selectedStyle = style, selectedWorld = activeWorld, original = null) {
         lastCreated = {
           prompt: text,
-          model: selectedModel.dataset.model,
-          label: selectedModel.dataset.label,
+          model: original?.model || selectedModel.dataset.model,
+          label: original?.label || original?.model || selectedModel.dataset.label,
           style: selectedStyle.dataset.style,
           styleLabel: selectedStyle.textContent,
           world: selectedWorld,
@@ -641,7 +637,7 @@
         else visual = drawDemo(text);
         const meta = document.createElement('div'); meta.className = 'canvas-meta';
         meta.innerHTML = `<div class="live${imageSrc ? '' : ' demo'}"></div><h3></h3>`;
-        meta.querySelector('.live').textContent = imageSrc ? selectedModel.dataset.label + ' · ' + selectedStyle.textContent : 'Демо-сцена · ' + selectedStyle.textContent;
+        meta.querySelector('.live').textContent = imageSrc ? lastCreated.label + ' · ' + selectedStyle.textContent : 'Демо-сцена · ' + selectedStyle.textContent;
         meta.querySelector('h3').textContent = text;
         const shortcuts = document.createElement('div'); shortcuts.className = 'canvas-shortcuts';
         shortcuts.innerHTML = '<span>F · экран</span><span>★ · избранное</span>';
@@ -691,8 +687,6 @@
         const text = prompt.value.trim();
         if (text.length < 3) { toast('Сначала опишите свой мир'); prompt.focus(); return; }
         if (busy) return;
-        if (reference && model.dataset.model !== 'gpt-image') { showNotice('Для работы с исходным изображением выберите GPT Image 2.'); toast('Выберите GPT Image 2'); return; }
-        if (reference && reference.image.length > 3_500_000) { showNotice('Исходное изображение слишком большое: выберите изображение до 2,5 МБ.'); toast('Изображение слишком большое'); return; }
         busy = true;
         const btn = $('#create-button'); btn.classList.add('generating'); btn.disabled = true;
         const stop = showLoading();
@@ -700,6 +694,18 @@
         const selectedReference = reference ? { ...reference, product: $('#reference-product').value } : undefined;
         showNotice('');
         try {
+          if (selectedReference) {
+            try {
+              const prepared = await prepareReferenceImage(selectedReference.image);
+              selectedReference.image = prepared.image;
+              if (prepared.resized) showNotice('Для отправки изображение уменьшено. Оригинал сохранён в галерее.');
+            } catch {
+              setStatus('error');
+              showNotice('Не удалось подготовить изображение. Проверьте файл и доступную память браузера.');
+              toast('Не удалось подготовить изображение');
+              return;
+            }
+          }
           let res;
           try {
             res = await fetch('/api/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: text, model: selectedModel.dataset.model, style: selectedStyle.dataset.style, mode: selectedWorld, reference: selectedReference }) });
@@ -712,7 +718,7 @@
           const data = await res.json().catch(() => ({}));
           if (!res.ok || !data.image) {
             setStatus('error');
-            showNotice(data.error || 'Генерация не удалась. Попробуйте ещё раз или выберите другую модель.');
+            showNotice(data.error || 'Генерация не удалась. Попробуйте ещё раз.');
             toast('Не удалось создать изображение');
             return;
           }
@@ -734,7 +740,7 @@
         const item = event.detail;
         if (reference) $('#reference-clear').click();
         restoreScene(item);
-        render(item.prompt, item.image, model, style, item.world || activeWorld);
+        render(item.prompt, item.image, model, style, item.world || activeWorld, item);
       });
       document.addEventListener('workshop:use-reference', (event) => {
         const { item, kind } = event.detail;

@@ -67,6 +67,19 @@ const translations = new Map(Object.entries({
   "Заполните все поля инструмента.": "Fill in all tool fields.",
   "Описание длиннее 400 символов. Сократите текст полей или шаблон.": "The description exceeds 400 characters. Shorten the fields or template.",
   "Описание должно содержать хотя бы 3 символа.": "The description must contain at least 3 characters.",
+  "Опишите идею, а O.p Muse поможет создать мир, мангу или дизайн для мерча.": "Describe an idea and O.p Muse will help create a world, manga, or merchandise design.",
+  "Знакомьтесь, Muse": "Meet Muse", "муза": "muse",
+  "Одна творческая мастерская для миров, персонажей и идей.": "One creative studio for worlds, characters, and ideas.",
+  "На базе GPT Image 2 от OpenAI": "Powered by GPT Image 2 by OpenAI",
+  "Генерация может быть платной. Доступность зависит от настроек AI Gateway.": "Generation may incur charges. Availability depends on AI Gateway settings.",
+  "Сравнить варианты": "Compare versions", "Два варианта": "Two versions",
+  "O.p Muse создаст два варианта одной идеи.": "O.p Muse will create two versions of one idea.",
+  "PNG, JPEG или WebP. Оригинал остаётся в браузере; перед отправкой большой файл будет уменьшен.": "PNG, JPEG, or WebP. The original stays in your browser; large files are reduced before sending.",
+  "Для отправки изображение уменьшено. Оригинал сохранён в галерее.": "The image was reduced for sending. The original remains in the gallery.",
+  "Не удалось подготовить изображение. Проверьте файл и доступную память браузера.": "Could not prepare the image. Check the file and available browser memory.",
+  "Не удалось подготовить изображение": "Could not prepare the image",
+  "При повторе используется O.p Muse": "Repeating uses O.p Muse",
+  "Генерация не удалась. Попробуйте ещё раз.": "Generation failed. Please try again.",
 }));
 export function localize(text) { return language === "en" ? translations.get(text) || text : text; }
 
