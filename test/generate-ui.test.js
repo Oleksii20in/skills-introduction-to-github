@@ -128,12 +128,12 @@ test("the result keeps the model and style selected when the request started", a
 
 test("repeating a saved scene restores its workshop while older entries still work", () => {
   const manga = { dataset: { world: "manga" }, click() { this.clicked = true; } };
-  const create = { scrollIntoView() { this.scrolled = true; } };
+  const opened = [];
   const toasts = [];
   const context = vm.createContext({
     prompt: {}, models: [{ dataset: { model: "gpt-image" } }],
     styles: [{ dataset: { style: "photo" } }], style: null,
-    $$: () => [manga], $: () => create,
+    $$: () => [manga], openView: (target) => opened.push(target),
     pick: (_list, item) => item, selectModel() {}, syncCount() {}, updateIngredients() {},
     toast: (text) => toasts.push(text),
   });
@@ -143,5 +143,5 @@ test("repeating a saved scene restores its workshop while older entries still wo
   assert.equal(context.prompt.value, "Manga");
   assert.match(toasts.at(-1), /O.p Muse/);
   context.restoreScene({ prompt: "Old entry", model: "flux", style: "photo" });
-  assert.equal(create.scrolled, true);
+  assert.deepEqual(opened, ["create"]);
 });

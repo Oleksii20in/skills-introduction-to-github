@@ -1,5 +1,6 @@
 import { BUILT_IN_TOOLS, validateTool, renderTool } from "./core.js";
 import { initLanguage, localize, message } from "./i18n.js";
+import { openView } from "./navigation.js";
 
 initLanguage();
 
@@ -37,7 +38,7 @@ function preparePrompt(text, mode) {
   prompt.value = text;
   prompt.dispatchEvent(new Event("input", { bubbles: true }));
   if (mode) document.querySelector(`[data-world="${mode}"]`).click();
-  else $("#create").scrollIntoView({ behavior: "smooth" });
+  else openView("create");
   prompt.focus({ preventScroll: true });
 }
 function openTool(tool) {

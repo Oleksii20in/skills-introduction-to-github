@@ -57,7 +57,7 @@ const translations = new Map(Object.entries({
   "Переводчик": "Translator", "Текст отправляется в AI Gateway для перевода; запрос может быть платным. Не отправляйте секреты или личные данные.": "Text is sent to AI Gateway for translation; requests may incur charges. Do not send secrets or personal data.",
   "Текст": "Text", "Перевести на": "Translate into", "Перевести": "Translate", "Взять описание": "Use description", "Перевод": "Translation", "В мастерскую": "Send to studio",
   "Твоя": "Your", "коллекция": "collection", "Недавние": "Recent", "Очистить": "Clear",
-  "Главная": "Home", "Модели": "Models", "Создать": "Create", "Коллекция": "Collection", "O.p API · ТВОРЧЕСКАЯ ВСЕЛЕННАЯ": "O.p API · CREATIVE UNIVERSE",
+  "Главная": "Home", "Модели": "Models", "Создать": "Create", "Сборка": "Build", "Галерея": "Gallery", "Чат": "Chat", "Ещё": "More", "Другие разделы": "More sections", "Сравнить": "Compare", "Коллекция": "Collection", "O.p API · ТВОРЧЕСКАЯ ВСЕЛЕННАЯ": "O.p API · CREATIVE UNIVERSE",
   "Герой, место, настроение": "Character, place, mood", "Герой {1} в месте {2}, настроение {3}": "Character {1} in {2}, mood {3}",
   "O.p API, на главную": "O.p API, home", "Творческая сессия": "Creative session", "Мастерские вселенной": "Creative studios", "Модели генерации": "Image models", "Готовые идеи": "Ready-made ideas", "Состав идеи": "Idea ingredients", "Коллекция": "Collection", "Разделы": "Sections",
   "Включить фоновую мелодию": "Turn on background music", "Выключить фоновую мелодию": "Turn off background music", "Фоновая мелодия": "Background music",

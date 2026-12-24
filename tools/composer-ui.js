@@ -3,8 +3,8 @@ import { deleteProject, listProjects, loadProject, saveProject } from "./compose
 import { saveImage } from "./gallery.js";
 import { downloadArtwork, watermarkedImage } from "./artwork.js";
 import { message } from "./i18n.js";
+import { openView } from "./navigation.js";
 
-const section = document.querySelector("#composer");
 const canvas = document.querySelector("#composer-canvas");
 const ctx = canvas.getContext("2d");
 const list = document.querySelector("#composer-layers");
@@ -156,7 +156,7 @@ upload.addEventListener("change", async () => {
 });
 
 document.addEventListener("workshop:composer-add", async (event) => {
-  section.scrollIntoView({ behavior: "smooth" });
+  openView("composer");
   show("Добавляем деталь…", "Adding part…");
   try {
     await addPart(event.detail.image, event.detail.prompt);

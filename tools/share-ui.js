@@ -1,7 +1,7 @@
 import { watermarkedImage, downloadArtwork } from "./artwork.js";
 import { message } from "./i18n.js";
+import { openView } from "./navigation.js";
 
-const section = document.querySelector("#share");
 const preview = document.querySelector("#share-preview");
 const prompt = document.querySelector("#share-prompt");
 const status = document.querySelector("#share-status");
@@ -21,7 +21,7 @@ document.addEventListener("workshop:share-image", async (event) => {
   prompt.textContent = item.prompt;
   document.querySelector("#share-empty").hidden = true;
   document.querySelector("#share-content").hidden = false;
-  section.scrollIntoView({ behavior: "smooth" });
+  openView("share");
   status.textContent = message("Готовим изображение с логотипом…", "Preparing your image with the logo…");
   try {
     const file = await watermarkedImage(item.image);

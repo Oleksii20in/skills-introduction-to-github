@@ -1,5 +1,5 @@
-const CACHE = 'ii-bot-v16';
-const SHELL = ['/', '/manifest.webmanifest', '/icon.svg', '/images/soundcloud.svg', '/tools/core.js', '/tools/ui.js', '/tools/i18n.js', '/tools/gallery.js', '/tools/gallery-ui.js', '/tools/compare-ui.js', '/tools/image-preparation.js', '/tools/music-ui.js', '/tools/artwork.js', '/tools/share-ui.js', '/tools/composer-core.js', '/tools/composer-store.js', '/tools/composer-ui.js', '/tools/chat-core.js', '/tools/chat-ui.js', '/tools/cutout-core.js', '/tools/cutout-worker.js', '/tools/cutout-ui.js'];
+const CACHE = 'ii-bot-v17';
+const SHELL = ['/', '/manifest.webmanifest', '/icon.svg', '/images/soundcloud.svg', '/tools/core.js', '/tools/ui.js', '/tools/i18n.js', '/tools/gallery.js', '/tools/gallery-ui.js', '/tools/compare-ui.js', '/tools/image-preparation.js', '/tools/music-ui.js', '/tools/artwork.js', '/tools/share-ui.js', '/tools/composer-core.js', '/tools/composer-store.js', '/tools/composer-ui.js', '/tools/chat-core.js', '/tools/chat-ui.js', '/tools/cutout-core.js', '/tools/cutout-worker.js', '/tools/cutout-ui.js', '/tools/navigation.js'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)));

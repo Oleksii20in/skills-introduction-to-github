@@ -1,7 +1,7 @@
 import { saveImage } from "./gallery.js";
 import { message } from "./i18n.js";
+import { openView } from "./navigation.js";
 
-const section = document.querySelector("#cutout");
 const upload = document.querySelector("#cutout-file");
 const tolerance = document.querySelector("#cutout-tolerance");
 const preview = document.querySelector("#cutout-preview");
@@ -82,7 +82,7 @@ upload.addEventListener("change", async () => {
   }
 });
 document.addEventListener("workshop:cutout-image", (event) => {
-  section.scrollIntoView({ behavior: "smooth" });
+  openView("cutout");
   const current = beginSelection();
   selectImage(event.detail.image, event.detail.prompt, current);
 });
