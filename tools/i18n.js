@@ -1,5 +1,15 @@
-let language = "ru";
-export function message(ru, en) { return language === "en" ? en : ru; }
+let language = "en";
+try {
+  const savedLanguage = localStorage.getItem("ii-bot-language");
+  if (savedLanguage === "ru" || savedLanguage === "en") language = savedLanguage;
+} catch {}
+export function message(ru, en) {
+  if (typeof ru === "string" && typeof en === "string") {
+    translations.set(ru, en);
+    reverseTranslations.set(en, ru);
+  }
+  return language === "en" ? en : ru;
+}
 
 const translations = new Map(Object.entries({
   "Проверка ядра…": "Checking engine…", "Студия готова": "Studio ready", "ИИ-ядро онлайн": "AI engine online", "Ошибка генерации": "Generation failed",
@@ -80,11 +90,64 @@ const translations = new Map(Object.entries({
   "Не удалось подготовить изображение": "Could not prepare the image",
   "При повторе используется O.p Muse": "Repeating uses O.p Muse",
   "Генерация не удалась. Попробуйте ещё раз.": "Generation failed. Please try again.",
+  "Студия": "Studio", "Работ": "Creations", "ТВОЙ ТВОРЧЕСКИЙ ПОМОЩНИК": "YOUR CREATIVE COMPANION",
+  "Музыка": "Music", "Открыть музыку": "Open music", "Поиск музыки SoundCloud": "Search SoundCloud music",
+  "Исполнитель или название": "Artist or track title", "Найти": "Search",
+  "Запрос и воспроизведение используют SoundCloud. Некоторые треки могут быть недоступны.": "Search and playback use SoundCloud. Some tracks may be unavailable.",
+  "Остановить музыку": "Stop music", "Музыка от": "Music by",
+  "Например: одинокий космический сад на Луне, биолюминесцентные цветы, туман, розовый рассвет…": "For example: a lonely space garden on the moon, bioluminescent flowers, mist, a pink dawn…",
+  "Например: милая лисичка на крыше города, крупный план, сюжетная развилка, четвертая панель с сюрпризом": "For example: a cute fox on a city rooftop, close-up, a story twist, and a surprise in the fourth panel",
+  "Например: чёрная футболка с неоновым драконом, космический розово-синий принт": "For example: a black T-shirt with a neon dragon and a pink and blue cosmic print",
+  "Космический сад на Луне с розовыми биолюминесцентными цветами на рассвете": "A space garden on the moon with pink bioluminescent flowers at dawn",
+  "Неоновый город будущего в дождь, отражения в лужах, летающие трамваи": "A futuristic neon city in the rain, reflections in puddles, flying trams",
+  "Древний лес, маленький робот-садовник и золотые лучи света сквозь туман": "An ancient forest, a little robot gardener and golden rays of light through the mist",
+  "Подводная библиотека, книги-медузы и мягкий бирюзовый свет": "An underwater library, jellyfish books and soft turquoise light",
+  "палитра: лавандовый, розовый и жемчужный": "palette: lavender, pink and pearl",
+  "палитра: бирюзовый, глубокий синий и серебристый": "palette: turquoise, deep blue and silver",
+  "палитра: персиковый, золотой и малиновый": "palette: peach, gold and raspberry",
+  "Фантастический мир без обычного неба, гигантская плавающая луна и один маленький охранник": "A fantastical world without an ordinary sky, a giant floating moon and one tiny guardian",
+  "Город будущего в 6 утра, когда все экраны погасли и проснулся только один робот": "A futuristic city at 6 a.m., when all the screens are dark and only one robot is awake",
+  "Библиотека внутри гигантского дерева, медузообразные книги и мягкий бирюзовый свет": "A library inside a giant tree, jellyfish-like books and soft turquoise light",
+  "Одинокий сад на Марсе после дождя, розовые цветы и отражение далёкой Земли": "A lonely garden on Mars after rain, pink flowers and the reflection of distant Earth",
+  "Подводный поезд в неоновой глубине, пассажир с акварельным зонтиком": "An underwater train in neon depths, a passenger with a watercolor umbrella",
+  "Древняя мастерская роботов на облаках, золотая пыль и закат": "An ancient robot workshop in the clouds, golden dust and sunset",
+  "Этот мир уже в избранном": "This creation is already in favorites",
+  "Мир сохранён в избранное": "Creation added to favorites",
+  "Не удалось сохранить избранное": "Could not save to favorites",
+  "Не удалось удалить из избранного": "Could not remove from favorites", "Удалено из избранного": "Removed from favorites",
+  "Избранных миров пока нет": "No favorites yet", "Нажмите ★ в мастерской после создания сцены.": "Press ★ in the studio after creating a scene.",
+  "Пока нет созданных миров": "No creations yet", "Первый результат появится здесь.": "Your first result will appear here.",
+  "Повторить": "Repeat", "Удалить": "Delete", "Удалить из избранного": "Remove from favorites",
+  "Полноэкранный режим · Esc для выхода": "Full screen · Esc to exit",
+  "Рисуем мир…": "Creating your image…", "F · экран": "F · full screen", "★ · избранное": "★ · favorites",
+  "Добавить в избранное": "Add to favorites", "Полноэкранный просмотр": "Full screen", "Скачать": "Download", "Копировать": "Copy", "Скопировать описание": "Copy description", "Поделиться": "Share", "Поделиться сценой": "Share scene",
+  "Описание скопировано": "Description copied", "Не удалось скопировать": "Could not copy", "Описание скопировано для отправки": "Description copied for sharing",
+  "Сначала опишите свой мир": "Describe your idea first",
+  "Не удалось связаться с сервером. Проверьте соединение и попробуйте ещё раз.": "Could not reach the server. Check your connection and try again.",
+  "Не удалось создать изображение": "Could not create an image",
+  "Изображение готово, но историю сохранить не удалось": "Image ready, but history could not be saved",
+  "Изображение готово": "Image ready", "Галерея недоступна — скачайте изображение": "Gallery unavailable — download your image",
+  "Идея готова — можно изменить её перед генерацией": "Your idea is ready — you can edit it before generating",
+  "Не удалось очистить коллекцию": "Could not clear the collection", "История очищена": "History cleared", "Избранное очищено": "Favorites cleared", "Вызов принят": "Challenge accepted",
+  "Некорректный запрос": "Invalid request", "Некорректный запрос.": "Invalid request.",
+  "Опишите сцену хотя бы парой слов": "Describe the scene in a few words",
+  "Эта модель больше недоступна. Обновите страницу для работы с O.p Muse.": "This model is no longer available. Refresh the page to use O.p Muse.",
+  "Не удалось обработать исходное изображение. Обновите страницу и выберите PNG, JPEG или WebP.": "Could not process the source image. Refresh the page and choose a PNG, JPEG, or WebP.",
+  "Эта модель требует купленных кредитов AI Gateway. Владельцу сайта нужно пополнить баланс Vercel.": "This model requires purchased AI Gateway credits. The site owner needs to add credits in Vercel.",
+  "AI Gateway отклонил запрос. Владельцу сайта следует проверить настройки доступа и оплаты в Vercel.": "AI Gateway rejected the request. The site owner should check access and billing settings in Vercel.",
+  "Модель сейчас недоступна. Повторите попытку позже.": "The model is currently unavailable. Try again later.",
+  "Укажите текст до 2000 символов и язык перевода.": "Enter up to 2,000 characters and choose a translation language.",
+  "Переводчик вернул пустой ответ.": "The translator returned an empty response.",
+  "Перевод недоступен. Проверьте подключение AI Gateway и повторите попытку.": "Translation is unavailable. Check the AI Gateway connection and try again.",
+  "Персонаж: {1}, в мире {2}, настроение: {3}, выразительный образ": "Character: {1}, in {2}, mood: {3}, expressive design",
+  "Манга: {1}, {2}, эмоция: {3}, четыре выразительные панели": "Manga: {1}, {2}, emotion: {3}, four expressive panels",
+  "{1}, принт: {2}, палитра: {3}, выразительная композиция": "{1}, print: {2}, palette: {3}, expressive composition",
 }));
+const reverseTranslations = new Map([...translations].map(([ru, en]) => [en, ru]));
 export function localize(text) { return language === "en" ? translations.get(text) || text : text; }
 
 const records = new WeakMap();
-const skip = "script,style,#history-list,#favorite-list,#canvas,#tool-list,#tool-fields,#tool-run-title";
+const skip = "script,style,[data-i18n-skip],#tool-list,#tool-fields,#tool-run-title";
 function translated(text) {
   const trimmed = text.trim();
   const replacement = translations.get(trimmed);
@@ -97,6 +160,11 @@ function visit(root) {
     const saved = records.get(root);
     if (language === "ru") {
       if (saved && root.data === saved.english) root.data = saved.original;
+      else if (!saved) {
+        const english = root.data.trim();
+        const russian = reverseTranslations.get(english);
+        if (russian) root.data = root.data.replace(english, russian);
+      }
       records.delete(root);
     } else {
       if (saved && root.data === saved.english) return;
@@ -123,12 +191,17 @@ function visit(root) {
 
 export function initLanguage() {
   const button = document.querySelector("#language-toggle");
-  button.addEventListener("click", () => {
-    language = language === "ru" ? "en" : "ru";
+  function applyLanguage() {
     document.documentElement.lang = language;
     button.textContent = language === "en" ? "RU" : "EN";
     button.setAttribute("aria-label", language === "en" ? "Switch interface to Russian" : "Switch interface to English");
     visit(document.body);
+  }
+  applyLanguage();
+  button.addEventListener("click", () => {
+    language = language === "ru" ? "en" : "ru";
+    try { localStorage.setItem("ii-bot-language", language); } catch {}
+    applyLanguage();
     document.dispatchEvent(new Event("languagechange:app"));
   });
   const observer = new MutationObserver((changes) => {
@@ -136,7 +209,8 @@ export function initLanguage() {
     for (const change of changes) {
       if (change.type === "characterData") visit(change.target);
       else if (change.type === "childList") change.addedNodes.forEach(visit);
+      else if (change.type === "attributes") visit(change.target);
     }
   });
-  observer.observe(document.body, { childList: true, characterData: true, subtree: true });
+  observer.observe(document.body, { childList: true, characterData: true, attributes: true, attributeFilter: ["placeholder", "aria-label", "title"], subtree: true });
 }

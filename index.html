@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -45,9 +45,19 @@
     .top-actions{display:flex;align-items:center;gap:8px}
     .sound-button{width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:rgba(255,255,255,.035);display:grid;place-items:center;font-size:14px}
     .sound-button[aria-pressed="true"]{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 18px rgba(121,234,215,.12)}
+    .music-panel{position:fixed;z-index:50;top:76px;right:14px;width:min(420px,calc(100vw - 28px));max-height:calc(100vh - 90px);overflow:auto;padding:18px;border:1px solid var(--line);border-radius:22px;background:#1a1529;box-shadow:0 18px 55px rgba(0,0,0,.5)}
+    .music-panel h2{margin:0 0 10px;font-size:18px}.music-panel p{font-size:12px;color:var(--muted)}
+    .music-search{display:flex;gap:8px}.music-search input{min-width:0;flex:1;padding:10px;border:1px solid var(--line);border-radius:12px;background:#100e1b;color:var(--ink);font:inherit}
+    .music-results{display:grid;gap:6px;margin:12px 0}.music-result{width:100%;padding:9px 10px;text-align:left;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.04)}
+    .music-result strong,.music-result small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.music-result small{color:var(--muted)}
+    .music-track-link{display:flex;align-items:center;gap:8px;margin:0 10px 6px;font-size:12px}
+    .soundcloud-logo{display:inline-flex;align-items:center;justify-content:center;width:52px;height:40px;background:#ff5500;border-radius:4px;vertical-align:middle}
+    .soundcloud-logo img{width:48px;height:32px}
+    .music-panel iframe{display:block;width:100%;height:166px;border:0;border-radius:12px}.music-panel a{text-decoration:underline}
     .world-switcher{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px auto -4px}
     .world-switcher button{min-height:72px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.025);text-align:left;padding:13px 15px}
     .world-switcher button span{display:block;font-size:10px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
+    .world-switcher button span span{display:inline}
     .world-switcher button strong{display:block;margin-top:4px;font-family:var(--display);font-size:13px}
     .world-switcher button[aria-pressed="true"]{border-color:var(--cyan);background:linear-gradient(135deg,rgba(121,234,215,.1),rgba(183,156,255,.08))}
     .mode-panel{display:none}.mode-panel.active{display:block}
@@ -219,14 +229,29 @@
   <header class="topbar shell">
     <a class="brand" href="#top" aria-label="O.p API, на главную"><span class="brand-mark"><img src="/icon.svg" alt="" width="42" height="42"></span><span>O.p API</span></a>
     <div class="top-actions">
-      <button class="button alt small" id="language-toggle" type="button" aria-label="Switch interface language">EN</button>
-      <button class="sound-button" id="sound-toggle" type="button" aria-label="Включить фоновую мелодию" aria-pressed="false" title="Фоновая мелодия">♪</button>
+      <button class="button alt small" id="language-toggle" type="button" aria-label="Switch interface to Russian">RU</button>
+      <button class="sound-button" id="sound-toggle" type="button" aria-label="Открыть музыку" aria-expanded="false" aria-controls="music-panel" title="Музыка">♪</button>
       <div class="status-chip" id="status" data-state="checking">Проверка ядра…</div>
     </div>
   </header>
+  <section class="music-panel" id="music-panel" aria-labelledby="music-title" hidden>
+    <h2 id="music-title">Музыка</h2>
+    <form class="music-search" id="music-search">
+      <label class="sr-only" for="music-query">Поиск музыки SoundCloud</label>
+      <input id="music-query" type="search" minlength="2" maxlength="100" placeholder="Исполнитель или название" required>
+      <button class="button small" type="submit">Найти</button>
+    </form>
+    <p>Запрос и воспроизведение используют SoundCloud. Некоторые треки могут быть недоступны.</p>
+    <p id="music-status" role="status" aria-live="polite"></p>
+    <div class="music-results" id="music-results"></div>
+    <div id="music-player"></div>
+    <button class="button alt small" id="music-stop" type="button" hidden>Остановить музыку</button>
+    <button class="button alt small" id="ambient-toggle" type="button" aria-pressed="false">Фоновая мелодия</button>
+    <p>Музыка от <a class="soundcloud-logo" href="https://soundcloud.com/" target="_blank" rel="noopener noreferrer" aria-label="SoundCloud"><img src="/images/soundcloud.svg" alt="SoundCloud"></a></p>
+  </section>
   <div class="session-bar shell" aria-label="Творческая сессия">
     <strong id="session-title">Творческая сессия · День 1</strong>
-    <div class="session-metric"><span>Миров</span><b id="world-count">0</b></div>
+    <div class="session-metric"><span>Работ</span><b id="world-count">0</b></div>
     <div class="session-metric"><span>Избранное</span><b id="favorite-count">0</b></div>
     <div class="session-metric"><span>Лучший стиль</span><b id="top-style">Кино</b></div>
   </div>
@@ -252,7 +277,7 @@
       </div>
     </section>
     <div class="world-switcher shell" role="group" aria-label="Мастерские вселенной">
-      <button type="button" data-world="world" aria-pressed="true"><span>01 · World</span><strong>Мир ИИ</strong></button>
+      <button type="button" data-world="world" aria-pressed="true"><span>01 · <span>Студия</span></span><strong>Студия</strong></button>
       <button type="button" data-world="manga" aria-pressed="false"><span>02 · Manga</span><strong>Манга студия</strong></button>
       <button type="button" data-world="merch" aria-pressed="false"><span>03 · Merch</span><strong>Мастерская мерча</strong></button>
     </div>
@@ -265,7 +290,7 @@
     <section class="section shell" id="models" aria-labelledby="models-title">
       <div class="section-heading"><h2 id="models-title">Твоя<br>муза</h2><p>Одна творческая мастерская для миров, персонажей и идей.</p></div>
       <div class="model-grid">
-        <button class="model muse" type="button" data-model="gpt-image" data-label="O.p Muse" aria-pressed="true"><span class="model-top">YOUR CREATIVE COMPANION <span class="muse-mark" aria-hidden="true">✦</span></span><span><strong>O.p Muse</strong><small>На базе GPT Image 2 от OpenAI</small></span></button>
+        <button class="model muse" type="button" data-model="gpt-image" data-label="O.p Muse" aria-pressed="true"><span class="model-top"><span>ТВОЙ ТВОРЧЕСКИЙ ПОМОЩНИК</span><span class="muse-mark" aria-hidden="true">✦</span></span><span><strong>O.p Muse</strong><small>На базе GPT Image 2 от OpenAI</small></span></button>
       </div>
     </section>
 
@@ -362,7 +387,7 @@
             <summary>Создать свой инструмент</summary>
             <form class="tool-form" id="tool-builder">
               <label>Название<input name="name" maxlength="60" required></label>
-              <label>Мастерская<select name="mode"><option value="world">Мир ИИ</option><option value="manga">Манга</option><option value="merch">Мерч</option></select></label>
+              <label>Мастерская<select name="mode"><option value="world">Студия</option><option value="manga">Манга</option><option value="merch">Мерч</option></select></label>
               <label>Поля через запятую<input name="fields" maxlength="163" placeholder="Герой, место, настроение" required></label>
               <label>Шаблон<textarea name="template" maxlength="400" placeholder="Герой {1} в месте {2}, настроение {3}" required></textarea></label>
               <p class="tool-help">Номера в фигурных скобках соответствуют полям по порядку. Используйте каждое поле.</p>
@@ -422,6 +447,7 @@
 
   <script type="module">
     import { prepareReferenceImage } from '/tools/image-preparation.js';
+    import { message, localize } from '/tools/i18n.js';
     (() => {
       const $ = (s) => document.querySelector(s);
       const $$ = (s) => [...document.querySelectorAll(s)];
@@ -460,10 +486,10 @@
       function updateIngredients() {
         const text = prompt.value.trim();
         const checks = {
-          subject: /робот|человек|девуш|мужчин|кот|дракон|кораб|герой|персонаж|цвет|здание|дом|машин|птиц|дерев|книг|сад|луна|планет/i.test(text),
-          place: /в |на |под |над |город|лес|океан|космос|пустын|дом|улиц|планет|луне|остров|замок|библиотек|станци/i.test(text),
-          light: /свет|сия|свеч|неон|рассвет|закат|сумерк|солнц|лун|ламп|светящ|туман|луч/i.test(text),
-          mood: /уют|спокой|таин|мечт|тревож|радост|мрач|волшеб|эпич|тишин|уют|дожд|атмосфер|романтик/i.test(text),
+          subject: /робот|человек|девуш|мужчин|кот|дракон|кораб|герой|персонаж|цвет|здание|дом|машин|птиц|дерев|книг|сад|луна|планет|robot|person|girl|man|cat|dragon|hero|character|flower|building|house|bird|tree|book|garden|moon|planet/i.test(text),
+          place: /в |на |под |над |город|лес|океан|космос|пустын|дом|улиц|планет|луне|остров|замок|библиотек|станци|\b(in|on|under|above|city|forest|ocean|space|desert|street|island|castle|library|station)\b/i.test(text),
+          light: /свет|сия|свеч|неон|рассвет|закат|сумерк|солнц|лун|ламп|светящ|туман|луч|light|glow|neon|dawn|sunset|sun|moon|lamp|fog|ray/i.test(text),
+          mood: /уют|спокой|таин|мечт|тревож|радост|мрач|волшеб|эпич|тишин|дожд|атмосфер|романтик|cozy|calm|myster|dream|joy|dark|magic|epic|quiet|rain|atmospher|romantic/i.test(text),
         };
         for (const [name, ready] of Object.entries(checks)) {
           const item = document.querySelector(`[data-ingredient="${name}"]`);
@@ -510,7 +536,7 @@
         $('#top-style').textContent = styleLabels[topStyle] || 'Кино';
         const start = new Date('2026-12-19T00:00:00');
         const day = Math.max(1, Math.floor((Date.now() - start) / 86400000) + 1);
-        $('#session-title').textContent = `Творческая сессия · День ${day}`;
+        $('#session-title').textContent = message(`Творческая сессия · День ${day}`, `Creative session · Day ${day}`);
       }
       function restoreScene(item) {
         prompt.value = item.prompt;
@@ -535,8 +561,10 @@
           const card = document.createElement('article');
           card.className = 'favorite-card';
           card.innerHTML = '<strong></strong><small></small><div class="card-actions"><button class="button alt small repeat-favorite" type="button">Повторить</button><button class="button alt small remove-favorite" type="button" aria-label="Удалить из избранного">Удалить</button></div>';
+          card.querySelector('strong').dataset.i18nSkip = '';
           card.querySelector('strong').textContent = item.prompt;
-          card.querySelector('small').textContent = `${item.label} · ${item.styleLabel}`;
+          const styleLabel = styles.find((button) => button.dataset.style === item.style)?.textContent || item.styleLabel;
+          card.querySelector('small').textContent = `${item.label} · ${styleLabel}`;
           card.querySelector('.repeat-favorite').onclick = () => restoreScene(item);
           card.querySelector('.remove-favorite').onclick = () => {
             const remaining = getFavorites().filter((entry) => !(entry.prompt === item.prompt && entry.model === item.model));
@@ -560,6 +588,7 @@
         for (const item of items) {
           const row = document.createElement('div'); row.className = 'history-row';
           const text = document.createElement('div'); text.innerHTML = '<strong></strong><small></small>';
+          text.querySelector('strong').dataset.i18nSkip = '';
           text.querySelector('strong').textContent = item.prompt;
           text.querySelector('small').textContent = `${item.label} · ${item.date}`;
           const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'button alt small'; btn.textContent = 'Повторить';
@@ -614,10 +643,12 @@
       }
       function showLoading() {
         const el = document.createElement('div'); el.className = 'canvas-loading';
-        el.innerHTML = '<div><div class="ring" aria-hidden="true"></div><span>Рисуем мир…</span> <span class="elapsed">0 с</span></div>';
+        el.innerHTML = '<div><div class="ring" aria-hidden="true"></div><span>Рисуем мир…</span> <span class="elapsed"></span></div>';
         canvas.append(el); canvas.setAttribute('aria-busy', 'true');
         const started = Date.now();
-        const timer = setInterval(() => { el.querySelector('.elapsed').textContent = Math.round((Date.now() - started) / 1000) + ' с'; }, 1000);
+        const updateElapsed = () => { el.querySelector('.elapsed').textContent = Math.round((Date.now() - started) / 1000) + message(' с', ' s'); };
+        updateElapsed();
+        const timer = setInterval(updateElapsed, 1000);
         return () => { clearInterval(timer); el.remove(); canvas.setAttribute('aria-busy', 'false'); };
       }
 
@@ -638,6 +669,7 @@
         const meta = document.createElement('div'); meta.className = 'canvas-meta';
         meta.innerHTML = `<div class="live${imageSrc ? '' : ' demo'}"></div><h3></h3>`;
         meta.querySelector('.live').textContent = imageSrc ? lastCreated.label + ' · ' + selectedStyle.textContent : 'Демо-сцена · ' + selectedStyle.textContent;
+        meta.querySelector('h3').dataset.i18nSkip = '';
         meta.querySelector('h3').textContent = text;
         const shortcuts = document.createElement('div'); shortcuts.className = 'canvas-shortcuts';
         shortcuts.innerHTML = '<span>F · экран</span><span>★ · избранное</span>';
@@ -772,7 +804,7 @@
           $$('[data-world]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
           activeWorld = button.dataset.world;
           const copy = {
-            world: ['Мастерская мира', 'Опишите мир одним абзацем: кто, где, какой свет и настроение.', 'Создать сцену'],
+            world: ['Студия', 'Опишите мир одним абзацем: кто, где, какой свет и настроение.', 'Создать сцену'],
             manga: ['Манга студия', 'Опишите героев, действие и эмоции кадра — полученная страница разложится на панели.', 'Создать страницу манги'],
             merch: ['Мастерская мерча', 'Опишите принт, цвет и предмет: футболка, худи, плакат или сумка.', 'Создать макет мерча'],
           }[activeWorld];
@@ -789,10 +821,10 @@
       });
       prompt.oninput = () => { syncCount(); updateIngredients(); };
       prompt.onkeydown = (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); createScene(); } };
-      $$('[data-prompt]').forEach((b) => b.onclick = () => { prompt.value = b.dataset.prompt; syncCount(); updateIngredients(); prompt.focus(); });
+      $$('[data-prompt]').forEach((b) => b.onclick = () => { prompt.value = localize(b.dataset.prompt); syncCount(); updateIngredients(); prompt.focus(); });
       $$('[data-scene-palette]').forEach((button) => button.addEventListener('click', () => {
         const base = prompt.value.trim();
-        const next = (base ? base.replace(/[.,;\s]+$/, '') + ', ' : '') + button.dataset.scenePalette;
+        const next = (base ? base.replace(/[.,;\s]+$/, '') + ', ' : '') + localize(button.dataset.scenePalette);
         if (next.length > prompt.maxLength) { toast('Не хватает места: сократите описание перед добавлением палитры'); return; }
         prompt.value = next;
         syncCount();
@@ -802,7 +834,10 @@
       }));
       $("#idea-roulette").onclick = () => {
         const choose = (items) => items[Math.floor(Math.random() * items.length)];
-        prompt.value = `${choose(["Маленький робот", "Уставший космонавт", "Смелая лисичка", "Крошечный дракон", "Одинокий маяк"])} ${choose(["исследует", "охраняет", "находит", "строит", "ждёт"])} ${choose(["заброшенный сад на Луне", "город на спине кита", "библиотеку под океаном", "ночной поезд сквозь облака", "последний цветок на Марсе"])}, ${choose(["мягкий свет рассвета", "неоновый дождь", "золотая пыль в воздухе", "северное сияние", "уютный свет фонарей"])}, ${choose(["кинематографичная сцена", "сказочная атмосфера", "много мелких деталей", "широкий ракурс", "мягкая глубина резкости"])}`;
+        const ideas = message(
+          [["Маленький робот", "Уставший космонавт", "Смелая лисичка", "Крошечный дракон", "Одинокий маяк"], ["исследует", "охраняет", "находит", "строит", "ждёт"], ["заброшенный сад на Луне", "город на спине кита", "библиотеку под океаном", "ночной поезд сквозь облака", "последний цветок на Марсе"], ["мягкий свет рассвета", "неоновый дождь", "золотая пыль в воздухе", "северное сияние", "уютный свет фонарей"], ["кинематографичная сцена", "сказочная атмосфера", "много мелких деталей", "широкий ракурс", "мягкая глубина резкости"]],
+          [["A little robot", "A tired astronaut", "A brave fox", "A tiny dragon", "A lonely lighthouse"], ["explores", "guards", "discovers", "builds", "awaits"], ["an abandoned garden on the moon", "a city on a whale's back", "a library under the ocean", "a night train through the clouds", "the last flower on Mars"], ["soft dawn light", "neon rain", "golden dust in the air", "northern lights", "cozy lantern light"], ["cinematic scene", "fairytale atmosphere", "intricate details", "wide angle", "soft depth of field"]]);
+        prompt.value = `${choose(ideas[0])} ${choose(ideas[1])} ${choose(ideas[2])}, ${choose(ideas[3])}, ${choose(ideas[4])}`;
         syncCount();
         updateIngredients();
         prompt.focus();
@@ -840,6 +875,7 @@
 
       renderHistory();
       renderFavorites();
+      updateSessionStats();
       setStatus('checking');
       updateIngredients();
       $('#favorite-list').hidden = true;
@@ -853,15 +889,22 @@
         'Древняя мастерская роботов на облаках, золотая пыль и закат',
       ];
       const daySeed = Math.floor(Date.now() / 86400000) % challengePrompts.length;
-      $('#challenge-text').textContent = challengePrompts[daySeed];
+      function updateChallenge() { $('#challenge-text').textContent = localize(challengePrompts[daySeed]); }
+      updateChallenge();
       $('#accept-challenge').onclick = () => {
-        prompt.value = challengePrompts[daySeed];
+        prompt.value = localize(challengePrompts[daySeed]);
         syncCount();
         updateIngredients();
         $('#create').scrollIntoView({ behavior: 'smooth' });
         prompt.focus({ preventScroll: true });
         toast('Вызов принят');
       };
+      document.addEventListener('languagechange:app', () => {
+        updateSessionStats();
+        updateChallenge();
+        renderHistory();
+        renderFavorites();
+      });
 
       addEventListener('keydown', (event) => {
         const typing = /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName);
@@ -883,7 +926,7 @@
       let ambientContext = null;
       let ambientNodes = null;
       function setAmbient(enabled) {
-        const button = $('#sound-toggle');
+        const button = $('#ambient-toggle');
         button.setAttribute('aria-pressed', String(enabled));
         button.setAttribute('aria-label', enabled ? 'Выключить фоновую мелодию' : 'Включить фоновую мелодию');
         try {
@@ -917,10 +960,8 @@
         ambientNodes.gain.gain.cancelScheduledValues(ambientContext.currentTime);
         ambientNodes.gain.gain.setTargetAtTime(0.035, ambientContext.currentTime, 0.35);
       }
-      $('#sound-toggle').onclick = () => setAmbient($('#sound-toggle').getAttribute('aria-pressed') !== 'true');
-      let ambientPreference = 'off';
-      try { ambientPreference = localStorage.getItem('ii-bot-ambient') || 'off'; } catch {}
-      $('#sound-toggle').setAttribute('aria-pressed', String(ambientPreference === 'on'));
+      $('#ambient-toggle').onclick = () => setAmbient($('#ambient-toggle').getAttribute('aria-pressed') !== 'true');
+      document.addEventListener('music:play', () => setAmbient(false));
 
       const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (!reduceMotion && 'IntersectionObserver' in window) {
@@ -965,5 +1006,6 @@
   <script type="module" src="/tools/ui.js"></script>
   <script type="module" src="/tools/gallery-ui.js"></script>
   <script type="module" src="/tools/compare-ui.js"></script>
+  <script type="module" src="/tools/music-ui.js"></script>
 </body>
 </html>

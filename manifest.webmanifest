@@ -1,7 +1,7 @@
 {
   "name": "O.p API",
   "short_name": "O.p API",
-  "description": "Творческая вселенная для визуальных идей",
+  "description": "A creative studio for visual ideas",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

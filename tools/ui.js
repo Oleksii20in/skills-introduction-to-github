@@ -128,7 +128,8 @@ $("#tool-builder").addEventListener("submit", (event) => {
 runForm.addEventListener("submit", (event) => {
   event.preventDefault();
   try {
-    const result = renderTool(selectedTool, [...$("#tool-fields").querySelectorAll("input")].map((input) => input.value));
+    const tool = BUILT_IN_TOOLS.includes(selectedTool) ? { ...selectedTool, template: localize(selectedTool.template) } : selectedTool;
+    const result = renderTool(tool, [...$("#tool-fields").querySelectorAll("input")].map((input) => input.value));
     preparePrompt(result, selectedTool.mode);
     showStatus(status, message("Описание подготовлено. Генерацию запустите отдельно.", "Description ready. Start generation separately."));
   } catch (error) { showStatus(status, localize(error.message)); }
@@ -171,7 +172,7 @@ translateForm.addEventListener("submit", async (event) => {
     }
     result.value = data.translation;
     showStatus(translationStatus, message("Перевод готов.", "Translation ready."));
-  } catch (error) { showStatus(translationStatus, error.message || message("Нет связи с переводчиком.", "Cannot reach the translator.")); }
+  } catch (error) { showStatus(translationStatus, localize(error.message) || message("Нет связи с переводчиком.", "Cannot reach the translator.")); }
   finally {
     button.disabled = false;
     translateForm.elements.text.readOnly = false;

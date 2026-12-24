@@ -19,12 +19,14 @@ async function refresh() {
       const card = document.createElement("article");
       card.className = "gallery-card";
       const image = document.createElement("img");
+      image.dataset.i18nSkip = "";
       image.src = item.image;
       image.alt = item.prompt;
       image.loading = "lazy";
       const caption = document.createElement("div");
       caption.className = "gallery-caption";
       const title = document.createElement("strong");
+      title.dataset.i18nSkip = "";
       title.textContent = item.prompt;
       const info = document.createElement("small");
       info.textContent = item.label;

@@ -25,7 +25,7 @@ async function handleApi(req, res, name) {
     res.writeHead(404).end("Not found");
     return;
   }
-  const mod = await import(`${pathToFileURL(file).href}?t=${Date.now()}`);
+  const mod = await import(pathToFileURL(file).href);
   const handler = mod[req.method];
   if (!handler) {
     res.writeHead(405).end("Method not allowed");

@@ -1,4 +1,4 @@
-import { message } from "./i18n.js";
+import { localize, message } from "./i18n.js";
 
 const form = document.querySelector("#compare-form");
 const results = document.querySelector("#compare-results");
@@ -49,7 +49,7 @@ form.addEventListener("submit", async (event) => {
         return;
       }
       if (!response.ok || !data.image) {
-        state.textContent = data.error || message("Не удалось создать изображение.", "Could not create an image.");
+        state.textContent = data.error ? localize(data.error) : message("Не удалось создать изображение.", "Could not create an image.");
         return;
       }
       const image = document.createElement("img");
