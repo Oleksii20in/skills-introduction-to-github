@@ -54,12 +54,9 @@
     .soundcloud-logo{display:inline-flex;align-items:center;justify-content:center;width:52px;height:40px;background:#ff5500;border-radius:4px;vertical-align:middle}
     .soundcloud-logo img{width:48px;height:32px}
     .music-panel iframe{display:block;width:100%;height:166px;border:0;border-radius:12px}.music-panel a{text-decoration:underline}
-    .world-switcher{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px auto -4px}
-    .world-switcher button{min-height:72px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.025);text-align:left;padding:13px 15px}
-    .world-switcher button span{display:block;font-size:10px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
-    .world-switcher button span span{display:inline}
-    .world-switcher button strong{display:block;margin-top:4px;font-family:var(--display);font-size:13px}
-    .world-switcher button[aria-pressed="true"]{border-color:var(--cyan);background:linear-gradient(135deg,rgba(121,234,215,.1),rgba(183,156,255,.08))}
+    .world-switcher{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+    .world-switcher button{min-height:42px;padding:8px 18px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025);font-size:13px;font-weight:700}
+    .world-switcher button[aria-pressed="true"]{border-color:rgba(225,180,255,.5);background:rgba(225,180,255,.14);color:#fff}
     .mode-panel{display:none}.mode-panel.active{display:block}
     .manga-layout{position:absolute;inset:38px 24px 82px;display:grid;grid-template-columns:1.15fr .85fr;grid-template-rows:1fr 1fr;gap:6px;transform:rotate(-.5deg)}
     .manga-panel{border:3px solid #090a12;background:linear-gradient(145deg,rgba(248,247,255,.92),rgba(183,156,255,.42));box-shadow:inset 0 0 24px rgba(9,10,18,.22)}
@@ -114,39 +111,44 @@
     .muse-mark{width:64px;height:64px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.3);border-radius:22px;background:radial-gradient(circle at 30% 25%,#fff5ff,#e6a8ed 32%,#8f70c7 70%,#303461);box-shadow:0 0 34px rgba(225,180,255,.35);font-size:30px;color:#fff}
     .model.muse{min-height:180px;background:linear-gradient(125deg,rgba(239,145,205,.18),rgba(121,234,215,.08)),var(--glass)}
 
-    .studio{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:14px}
+    .studio{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
     .studio-panel,.canvas-panel{border:1px solid var(--line);border-radius:32px;background:linear-gradient(145deg,rgba(244,144,207,.1),transparent 48%),var(--glass);backdrop-filter:blur(18px)}
-    .studio-panel{padding:24px;display:flex;flex-direction:column;gap:18px}.canvas-panel{padding:12px}
+    .studio-panel{padding:24px;display:flex;flex-direction:column;gap:18px}.canvas-panel{padding:10px}
+    .studio-identity{display:flex;align-items:center;gap:11px;padding-bottom:15px;border-bottom:1px solid var(--line)}
+    .studio-spark{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:13px;background:linear-gradient(145deg,#ffd3ed,#bfa1ed);color:#39204d;font-size:20px}
+    .studio-identity strong,.studio-identity small{display:block}.studio-identity strong{font-size:14px}.studio-identity small{font-size:11px;color:var(--muted)}
+    #studio-form textarea{height:126px}
+    .inspiration{border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.025)}
+    .inspiration summary{padding:11px 14px;cursor:pointer;color:#d9d3e8;font-size:12px;font-weight:700}
+    .inspiration-body{padding:0 14px 14px}.inspiration-body .chips{margin-top:0}
     .field-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.field-head label,.field-label{font-size:12px;font-weight:800}.counter{color:#8a8a9c;font-size:11px}
     textarea{width:100%;height:150px;resize:none;padding:16px;border:1px solid var(--line);border-radius:18px;background:rgba(7,8,16,.66);color:var(--ink);line-height:1.6}textarea::placeholder{color:#6f6f84}
     .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
     .chip{border:1px solid var(--line);border-radius:99px;padding:8px 12px;background:rgba(255,255,255,.035);color:#c4c3d2;font-size:12px;font-weight:600}
     .chip:hover{border-color:rgba(183,156,255,.5);color:var(--ink)}
     .chip[aria-pressed="true"]{border-color:var(--violet);background:rgba(183,156,255,.16);color:var(--ink)}
-    .idea-tools{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(110deg,rgba(183,156,255,.08),rgba(121,234,215,.035))}
-    .idea-tools span{color:var(--muted);font-size:12px}
-    .idea-tools button{border:0;background:transparent;color:var(--cyan);font-size:12px;font-weight:800}
+    .idea-tools{margin-top:10px}.idea-tools button{padding:0;border:0;background:transparent;color:var(--cyan);font-size:12px;font-weight:800}
     .idea-tools button:hover{color:var(--ink)}
-    .ingredient-list{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}
-    .ingredient{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:99px;padding:5px 8px;color:#77778a;font-size:10px;transition:color .2s,border-color .2s,background .2s}
-    .ingredient::before{content:"○";font-size:10px}
-    .ingredient.ready{color:var(--cyan);border-color:rgba(121,234,215,.28);background:rgba(121,234,215,.05)}
-    .ingredient.ready::before{content:"✓"}
-    .prompt-meter{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:9px;color:#77778a;font-size:10px}
-    .prompt-meter strong{color:var(--muted);font-weight:600}
     .scroll-reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
     .scroll-reveal.is-visible{opacity:1;transform:translateY(0)}
     .scroll-reveal[data-delay="1"]{transition-delay:.08s}.scroll-reveal[data-delay="2"]{transition-delay:.16s}.scroll-reveal[data-delay="3"]{transition-delay:.24s}
     @media(prefers-reduced-motion:reduce){.scroll-reveal{opacity:1;transform:none;transition:none}}
-    .create-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:6px}
-    .selected{color:var(--muted);font-size:12px}.selected strong{color:var(--cyan)}.hint{display:block;color:#6f6f84;font-size:11px}
+    .create-bar{display:flex;align-items:center;gap:14px}
+    .create-bar .button{flex:1}.hint{color:#9994aa;font-size:11px}
+    .studio-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .studio-footer .generation-note{padding:0;border:0;background:none}
+    .studio-compare{color:var(--cyan);font-size:12px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
     .generating{animation:pulse 1s ease-in-out infinite}@keyframes pulse{50%{filter:brightness(1.3);transform:scale(.985)}}
 
     .canvas{aspect-ratio:1;width:100%;position:relative;overflow:hidden;border-radius:22px;background:#111220;isolation:isolate}
     .canvas::before{content:"";position:absolute;inset:-20%;z-index:-1;background:conic-gradient(from var(--angle),#5b376f,#69406d,#b75d91,#394965,#5b376f);filter:blur(45px);opacity:.65;animation:colorTurn 12s linear infinite}
     @keyframes colorTurn{to{--angle:360deg}}
-    .canvas-empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#8a8a9c;padding:20px}
-    .canvas-empty .ring{width:84px;height:84px;margin:0 auto 18px;border:1px dashed rgba(255,255,255,.25);border-radius:50%;animation:spin 14s linear infinite}
+    .canvas-empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#d5c9e2;padding:24px}
+    .canvas-empty-art{position:relative;display:grid;place-items:center;width:140px;aspect-ratio:1;margin:0 auto 24px;border:1px solid rgba(255,255,255,.22);border-radius:42px;transform:rotate(-8deg);background:linear-gradient(140deg,rgba(255,218,242,.23),rgba(152,134,212,.08));box-shadow:0 22px 65px rgba(10,8,24,.25)}
+    .canvas-empty-art::before,.canvas-empty-art::after{content:"";position:absolute;inset:15px;border:1px solid rgba(255,255,255,.16);border-radius:50%}
+    .canvas-empty-art::after{inset:30px;background:radial-gradient(circle at 30% 25%,#ffe8f9,#d4a0db 45%,#655b97);box-shadow:0 0 35px rgba(231,168,240,.3)}
+    .canvas-empty-art span{position:relative;z-index:1;color:white;font-size:30px;transform:rotate(8deg)}
+    .canvas-empty strong{display:block;color:#fff;font-size:18px}.canvas-empty small{display:block;margin-top:5px;color:#c4b8d2;font-size:12px}
     .canvas img,.canvas canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;animation:reveal .8s ease both}
     .canvas[data-world="manga"]:not(.stage-focus){aspect-ratio:3/4}
     @keyframes reveal{from{opacity:0;transform:scale(1.04);filter:blur(10px)}}
@@ -221,6 +223,7 @@
 
     @media(max-width:900px){.hero{grid-template-columns:1fr .8fr}.orbital{height:420px}.model-grid{grid-template-columns:repeat(2,1fr)}.studio{grid-template-columns:1fr}.history-grid,.favorite-grid{grid-template-columns:repeat(2,1fr)}.session-bar{grid-template-columns:1.2fr repeat(3,auto)}}
     @media(max-width:620px){.shell{width:calc(100% - 28px)}.topbar{height:68px}.session-bar{grid-template-columns:1fr 1fr 1fr;margin-top:0}.session-bar strong{grid-column:1/-1;text-align:center;padding:4px}.session-metric{min-width:0;border-left:0;border-top:1px solid var(--line)}.session-metric:nth-of-type(4){display:none}.challenge{grid-template-columns:auto 1fr;margin:28px auto -28px}.challenge button{grid-column:1/-1;width:100%}.hero{min-height:auto;padding:40px 0 42px;grid-template-columns:1fr}.hero::before{content:"";position:absolute;z-index:-1;right:0;top:12px;width:150px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,190,228,.22),rgba(201,114,192,.1) 40%,transparent 70%);box-shadow:0 0 65px rgba(237,111,190,.12);pointer-events:none}.hero::after{content:"✦";position:absolute;right:12px;top:24px;color:var(--pink);font-size:28px;text-shadow:0 0 24px var(--violet);pointer-events:none}.orbital{display:none}.hero-copy{font-size:15px}.hero-actions .button{flex:1}.section{padding-top:72px}.section-heading{align-items:start;flex-direction:column}.section-heading p{text-align:left}.model-grid{grid-template-columns:1fr 1fr}.model{min-height:140px;padding:15px}.model strong{font-size:14px}.studio-panel{padding:16px}.create-bar{align-items:stretch;flex-direction:column}.create-bar .button{width:100%}.history-grid,.favorite-grid{grid-template-columns:1fr}.dock-wrap{bottom:10px}.dock{width:calc(100% - 20px)}.nav-btn{flex:1;width:auto;font-size:9px}.canvas.stage-focus{inset:8px;border-radius:18px}.collection-tabs{width:100%}.collection-tabs button{flex:1}}
+    @media(max-width:620px){.world-switcher{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.world-switcher button{padding:8px 5px;font-size:12px;line-height:1.2}.create-bar .hint{display:none}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition:none!important}}
   </style>
 </head>
@@ -276,11 +279,6 @@
         <div class="orbit-label two">IMAGE<br>LAB</div>
       </div>
     </section>
-    <div class="world-switcher shell" role="group" aria-label="Мастерские вселенной">
-      <button type="button" data-world="world" aria-pressed="true"><span>01 · <span>Студия</span></span><strong>Студия</strong></button>
-      <button type="button" data-world="manga" aria-pressed="false"><span>02 · Manga</span><strong>Манга студия</strong></button>
-      <button type="button" data-world="merch" aria-pressed="false"><span>03 · Merch</span><strong>Мастерская мерча</strong></button>
-    </div>
     <div class="challenge shell" id="daily-challenge">
       <div class="challenge-icon" aria-hidden="true">✦</div>
       <div><strong>Вызов дня</strong><small id="challenge-text">Создай мир без обычного неба.</small></div>
@@ -296,32 +294,36 @@
 
     <section class="section shell" id="create" aria-labelledby="create-title">
       <div class="section-heading"><h2 id="create-title">Мастерская</h2><p>Опишите мир одним абзацем: кто, где, какой свет и настроение.</p></div>
+      <div class="world-switcher" role="group" aria-label="Мастерские вселенной">
+        <button type="button" data-world="world" aria-pressed="true">Студия</button>
+        <button type="button" data-world="manga" aria-pressed="false">Манга студия</button>
+        <button type="button" data-world="merch" aria-pressed="false">Мастерская мерча</button>
+      </div>
       <div class="studio">
         <form class="studio-panel" id="studio-form">
+          <div class="studio-identity"><span class="studio-spark" aria-hidden="true">✦</span><div><strong id="selected">O.p Muse</strong><small>Твоя творческая помощница</small></div></div>
           <div>
             <div class="field-head"><label for="prompt">Ваше описание</label><span class="counter"><span id="count">0</span> / 400</span></div>
             <textarea id="prompt" maxlength="400" required placeholder="Например: одинокий космический сад на Луне, биолюминесцентные цветы, туман, розовый рассвет…"></textarea>
-            <div class="chips" aria-label="Готовые идеи">
-              <button class="chip" type="button" data-prompt="Космический сад на Луне с розовыми биолюминесцентными цветами на рассвете">Космический сад</button>
-              <button class="chip" type="button" data-prompt="Неоновый город будущего в дождь, отражения в лужах, летающие трамваи">Неоновый город</button>
-              <button class="chip" type="button" data-prompt="Древний лес, маленький робот-садовник и золотые лучи света сквозь туман">Робот в лесу</button>
-              <button class="chip" type="button" data-prompt="Подводная библиотека, книги-медузы и мягкий бирюзовый свет">Подводная библиотека</button>
-            </div>
-            <div class="idea-tools"><span>Пустая голова? Пусть случай решит.</span><button type="button" id="idea-roulette">🎲 Подбросить идею</button></div>
-            <div class="scene-palettes" role="group" aria-label="Добавить палитру к описанию">
-              <span class="field-label">Добавить цвет к идее</span>
-              <button class="chip palette-chip" type="button" data-scene-palette="палитра: лавандовый, розовый и жемчужный" style="--swatch:linear-gradient(135deg,#b79cff,#ff9ac9)">Сон</button>
-              <button class="chip palette-chip" type="button" data-scene-palette="палитра: бирюзовый, глубокий синий и серебристый" style="--swatch:linear-gradient(135deg,#79ead7,#667be3)">Океан</button>
-              <button class="chip palette-chip" type="button" data-scene-palette="палитра: персиковый, золотой и малиновый" style="--swatch:linear-gradient(135deg,#ffc66d,#ff86bd)">Закат</button>
-            </div>
-            <div class="ingredient-list" aria-label="Состав идеи">
-              <span class="ingredient" data-ingredient="subject">Герой</span>
-              <span class="ingredient" data-ingredient="place">Место</span>
-              <span class="ingredient" data-ingredient="light">Свет</span>
-              <span class="ingredient" data-ingredient="mood">Настроение</span>
-            </div>
-            <div class="prompt-meter"><span>Рецепт сильной сцены</span><strong id="prompt-hint">Добавь детали, чтобы оживить идею</strong></div>
           </div>
+          <details class="inspiration">
+            <summary>Идеи и палитры</summary>
+            <div class="inspiration-body">
+              <div class="chips" aria-label="Готовые идеи">
+                <button class="chip" type="button" data-prompt="Космический сад на Луне с розовыми биолюминесцентными цветами на рассвете">Космический сад</button>
+                <button class="chip" type="button" data-prompt="Неоновый город будущего в дождь, отражения в лужах, летающие трамваи">Неоновый город</button>
+                <button class="chip" type="button" data-prompt="Древний лес, маленький робот-садовник и золотые лучи света сквозь туман">Робот в лесу</button>
+                <button class="chip" type="button" data-prompt="Подводная библиотека, книги-медузы и мягкий бирюзовый свет">Подводная библиотека</button>
+              </div>
+              <div class="idea-tools"><button type="button" id="idea-roulette">🎲 Подбросить идею</button></div>
+              <div class="scene-palettes" role="group" aria-label="Добавить палитру к описанию">
+                <span class="field-label">Добавить цвет к идее</span>
+                <button class="chip palette-chip" type="button" data-scene-palette="палитра: лавандовый, розовый и жемчужный" style="--swatch:linear-gradient(135deg,#b79cff,#ff9ac9)">Сон</button>
+                <button class="chip palette-chip" type="button" data-scene-palette="палитра: бирюзовый, глубокий синий и серебристый" style="--swatch:linear-gradient(135deg,#79ead7,#667be3)">Океан</button>
+                <button class="chip palette-chip" type="button" data-scene-palette="палитра: персиковый, золотой и малиновый" style="--swatch:linear-gradient(135deg,#ffc66d,#ff86bd)">Закат</button>
+              </div>
+            </div>
+          </details>
           <div>
             <span class="field-label" id="style-label">Стиль</span>
             <div class="chips" role="group" aria-labelledby="style-label" id="styles">
@@ -342,15 +344,14 @@
             </div>
           </div>
           <div class="create-bar">
-            <div class="selected">Модель: <strong id="selected">O.p Muse</strong><span class="hint">Ctrl + Enter — создать</span></div>
             <button class="button" id="create-button" type="submit">Создать сцену <span aria-hidden="true">✦</span></button>
+            <span class="hint">Ctrl + Enter — создать</span>
           </div>
-          <p class="generation-note">Генерация может быть платной. Доступность зависит от настроек AI Gateway.</p>
-          <a class="button alt small" href="#compare">Сравнить варианты</a>
+          <div class="studio-footer"><p class="generation-note">Генерация может быть платной. Доступность зависит от настроек AI Gateway.</p><a class="studio-compare" href="#compare">Сравнить варианты</a></div>
         </form>
         <div class="canvas-panel">
           <div class="canvas" id="canvas" aria-live="polite" aria-busy="false">
-            <div class="canvas-empty"><div><div class="ring" aria-hidden="true"></div>Здесь появится<br>ваш новый мир</div></div>
+            <div class="canvas-empty"><div><div class="canvas-empty-art" aria-hidden="true"><span>✦</span></div><strong>Место для твоей идеи</strong><small>Опиши её — и O.p Muse создаст изображение.</small></div></div>
           </div>
           <p class="notice" id="notice" role="status" hidden></p>
         </div>
@@ -483,23 +484,6 @@
       }));
       function selectModel(el) { model = pick(models, el); $('#selected').textContent = el.dataset.label; }
       function syncCount() { count.textContent = prompt.value.length; }
-      function updateIngredients() {
-        const text = prompt.value.trim();
-        const checks = {
-          subject: /робот|человек|девуш|мужчин|кот|дракон|кораб|герой|персонаж|цвет|здание|дом|машин|птиц|дерев|книг|сад|луна|планет|robot|person|girl|man|cat|dragon|hero|character|flower|building|house|bird|tree|book|garden|moon|planet/i.test(text),
-          place: /в |на |под |над |город|лес|океан|космос|пустын|дом|улиц|планет|луне|остров|замок|библиотек|станци|\b(in|on|under|above|city|forest|ocean|space|desert|street|island|castle|library|station)\b/i.test(text),
-          light: /свет|сия|свеч|неон|рассвет|закат|сумерк|солнц|лун|ламп|светящ|туман|луч|light|glow|neon|dawn|sunset|sun|moon|lamp|fog|ray/i.test(text),
-          mood: /уют|спокой|таин|мечт|тревож|радост|мрач|волшеб|эпич|тишин|дожд|атмосфер|романтик|cozy|calm|myster|dream|joy|dark|magic|epic|quiet|rain|atmospher|romantic/i.test(text),
-        };
-        for (const [name, ready] of Object.entries(checks)) {
-          const item = document.querySelector(`[data-ingredient="${name}"]`);
-          item.classList.toggle("ready", ready);
-        }
-        const score = Object.values(checks).filter(Boolean).length;
-        const hints = ["Добавь героя, место, свет или настроение", "Уже есть зацепка — добавь пару деталей", "Отличный набросок, уточни свет или атмосферу", "Сцена почти готова — добавь настроение", "Отличный рецепт сцены ✨"];
-        $("#prompt-hint").textContent = hints[score];
-      }
-
       function getHistory() { try { return JSON.parse(localStorage.getItem(historyKey) || '[]').slice(0, 9); } catch { return []; } }
       function getFavorites() { try { return JSON.parse(localStorage.getItem(favoriteKey) || '[]').slice(0, 12); } catch { return []; } }
       function save(item) {
@@ -541,7 +525,6 @@
       function restoreScene(item) {
         prompt.value = item.prompt;
         syncCount();
-        updateIngredients();
         selectModel(models.find((m) => m.dataset.model === item.model) || models[0]);
         style = pick(styles, styles.find((s) => s.dataset.style === item.style) || styles[0]);
         const world = $$('[data-world]').find((button) => button.dataset.world === item.world);
@@ -819,16 +802,15 @@
           $('#create').scrollIntoView({ behavior: 'smooth' });
         };
       });
-      prompt.oninput = () => { syncCount(); updateIngredients(); };
+      prompt.oninput = syncCount;
       prompt.onkeydown = (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); createScene(); } };
-      $$('[data-prompt]').forEach((b) => b.onclick = () => { prompt.value = localize(b.dataset.prompt); syncCount(); updateIngredients(); prompt.focus(); });
+      $$('[data-prompt]').forEach((b) => b.onclick = () => { prompt.value = localize(b.dataset.prompt); syncCount(); prompt.focus(); });
       $$('[data-scene-palette]').forEach((button) => button.addEventListener('click', () => {
         const base = prompt.value.trim();
         const next = (base ? base.replace(/[.,;\s]+$/, '') + ', ' : '') + localize(button.dataset.scenePalette);
         if (next.length > prompt.maxLength) { toast('Не хватает места: сократите описание перед добавлением палитры'); return; }
         prompt.value = next;
         syncCount();
-        updateIngredients();
         prompt.focus();
         toast('Палитра добавлена в описание');
       }));
@@ -839,7 +821,6 @@
           [["A little robot", "A tired astronaut", "A brave fox", "A tiny dragon", "A lonely lighthouse"], ["explores", "guards", "discovers", "builds", "awaits"], ["an abandoned garden on the moon", "a city on a whale's back", "a library under the ocean", "a night train through the clouds", "the last flower on Mars"], ["soft dawn light", "neon rain", "golden dust in the air", "northern lights", "cozy lantern light"], ["cinematic scene", "fairytale atmosphere", "intricate details", "wide angle", "soft depth of field"]]);
         prompt.value = `${choose(ideas[0])} ${choose(ideas[1])} ${choose(ideas[2])}, ${choose(ideas[3])}, ${choose(ideas[4])}`;
         syncCount();
-        updateIngredients();
         prompt.focus();
         toast("Идея готова — можно изменить её перед генерацией");
       };
@@ -877,7 +858,6 @@
       renderFavorites();
       updateSessionStats();
       setStatus('checking');
-      updateIngredients();
       $('#favorite-list').hidden = true;
 
       const challengePrompts = [
@@ -894,7 +874,6 @@
       $('#accept-challenge').onclick = () => {
         prompt.value = localize(challengePrompts[daySeed]);
         syncCount();
-        updateIngredients();
         $('#create').scrollIntoView({ behavior: 'smooth' });
         prompt.focus({ preventScroll: true });
         toast('Вызов принят');
