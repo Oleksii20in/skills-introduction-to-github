@@ -151,6 +151,7 @@
     .generation-note,.collection-note{color:var(--muted);font-size:12px;margin:0}
     .generation-note{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025)}
     .collection-note{margin:-8px 0 16px}
+    .collection-note.upload-note{margin:8px 0 16px}
 
     .history-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
     .history-row{display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.025)}
@@ -174,6 +175,20 @@
     .favorite-card{padding:16px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.025)}
     .favorite-card strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px}.favorite-card small{display:block;margin:5px 0 10px;color:var(--muted)}
     .favorite-card .card-actions{display:flex;gap:7px}.favorite-card button{flex:1}
+    .gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+    .gallery-card{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:18px;background:var(--glass)}
+    .gallery-card img{display:block;width:100%;aspect-ratio:1;object-fit:contain;background:#111220}
+    .gallery-caption{padding:14px;display:grid;gap:8px}.gallery-caption strong{overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.gallery-caption small,.gallery-empty{color:var(--muted)}
+    .gallery-caption .card-actions{display:flex;gap:7px;flex-wrap:wrap}
+    .gallery-caption select,.reference-panel select{width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;background:#11111e;color:var(--ink);font:inherit}
+    .reference-panel{padding:12px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.035);display:grid;grid-template-columns:64px 1fr;gap:10px}
+    .reference-panel img{width:64px;height:64px;object-fit:cover;border-radius:10px}
+    .reference-panel p{margin:4px 0;color:var(--muted);font-size:12px}.reference-panel select,.reference-panel button{grid-column:1/-1}
+    .gallery-status{color:var(--cyan);font-size:12px;min-height:1.5em}
+    .compare-panel{padding:24px;border:1px solid var(--line);border-radius:26px;background:var(--glass)}
+    .compare-fields,.compare-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .compare-result{min-width:0;padding:14px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.025)}
+    .compare-result p{color:var(--muted);font-size:13px}.compare-result img{display:block;width:100%;margin-top:10px;border-radius:12px}
     .canvas.stage-focus{position:fixed;z-index:100;inset:18px;width:auto;height:auto;aspect-ratio:auto;border-radius:24px;box-shadow:0 0 0 999px rgba(5,5,10,.92);animation:stageIn .28s ease both}
     .canvas.stage-focus .canvas-meta{padding-bottom:28px}.canvas.stage-focus .canvas-meta h3{max-width:70%;font-size:clamp(22px,4vw,42px)}
     @keyframes stageIn{from{opacity:0;transform:scale(.96)}}
@@ -188,7 +203,7 @@
     .tool-actions{display:flex;gap:8px;flex-wrap:wrap}.tool-status{min-height:1.5em;color:var(--cyan);font-size:13px;overflow-wrap:anywhere}
     .tool-list{display:grid;gap:8px;margin:12px 0}.tool-item{display:flex;align-items:center;justify-content:space-between;gap:8px}
     .tool-item span{overflow-wrap:anywhere}.tool-item div{display:flex;gap:6px}
-    @media(max-width:620px){.tool-grid{grid-template-columns:1fr}.tool-panel{padding:16px}.tool-item{align-items:flex-start;flex-direction:column}}
+    @media(max-width:620px){.tool-grid{grid-template-columns:1fr}.tool-panel,.compare-panel{padding:16px}.tool-item{align-items:flex-start;flex-direction:column}.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.compare-fields{grid-template-columns:1fr}}
     @media(max-width:1250px){.canvas-shortcuts{display:none}}
 
     @media(max-width:900px){.hero{grid-template-columns:1fr .8fr}.orbital{height:420px}.model-grid{grid-template-columns:repeat(2,1fr)}.studio{grid-template-columns:1fr}.history-grid,.favorite-grid{grid-template-columns:repeat(2,1fr)}.session-bar{grid-template-columns:1.2fr repeat(3,auto)}}
@@ -294,12 +309,21 @@
               <button class="chip" type="button" data-style="neon" aria-pressed="false">Неон</button>
               <button class="chip" type="button" data-style="clay" aria-pressed="false">Пластилин</button>
             </div>
+            <div class="reference-panel" id="reference-panel" hidden>
+              <img id="reference-preview" alt="">
+              <div><strong id="reference-title"></strong><p id="reference-help"></p><p>Изображение и описание будут отправлены в AI Gateway. Результат может отличаться от оригинала.</p></div>
+              <select id="reference-product" aria-label="Предмет для макета" hidden>
+                <option value="shirt">Футболка</option><option value="hoodie">Худи</option><option value="mug">Кружка</option>
+              </select>
+              <button type="button" class="button alt small" id="reference-clear">Убрать исходное изображение</button>
+            </div>
           </div>
           <div class="create-bar">
             <div class="selected">Модель: <strong id="selected">GPT Image 2</strong><span class="hint">Ctrl + Enter — создать</span></div>
             <button class="button" id="create-button" type="submit">Создать сцену <span aria-hidden="true">✦</span></button>
           </div>
           <p class="generation-note">Генерация может быть платной. Доступность моделей зависит от настроек AI Gateway.</p>
+          <a class="button alt small" href="#compare">Сравнить модели</a>
         </form>
         <div class="canvas-panel">
           <div class="canvas" id="canvas" aria-live="polite" aria-busy="false">
@@ -307,6 +331,24 @@
           </div>
           <p class="notice" id="notice" role="status" hidden></p>
         </div>
+      </div>
+    </section>
+
+    <section class="section shell" id="compare" aria-labelledby="compare-title">
+      <div class="section-heading"><h2 id="compare-title">Сравнить модели</h2><p>Одна идея — два разных взгляда.</p></div>
+      <div class="compare-panel">
+        <form class="tool-form" id="compare-form">
+          <label>Описание<textarea name="prompt" maxlength="400" required></textarea></label>
+          <button class="button alt small" id="compare-from-prompt" type="button">Взять описание из мастерской</button>
+          <div class="compare-fields">
+            <label>Первая модель<select name="first"></select></label>
+            <label>Вторая модель<select name="second"></select></label>
+          </div>
+          <p class="generation-note">Два отдельных запроса, каждый может быть платным. Используются стиль и мастерская, выбранные выше; исходное изображение не используется.</p>
+          <button class="button" type="submit">Создать два варианта</button>
+        </form>
+        <p class="gallery-status" id="compare-status" role="status" aria-live="polite"></p>
+        <div class="compare-results" id="compare-results"></div>
       </div>
     </section>
 
@@ -353,13 +395,22 @@
     <section class="section shell" id="history" aria-labelledby="history-title">
       <div class="section-heading">
         <h2 id="history-title">Твоя<br>коллекция</h2>
-        <div class="collection-tabs" aria-label="Коллекция">
-          <button class="button alt small" type="button" data-collection="history" aria-pressed="true">Недавние</button>
-          <button class="button alt small" type="button" data-collection="favorites" aria-pressed="false">Избранное</button>
-          <button class="button alt small" type="button" id="clear-history" hidden>Очистить</button>
-        </div>
       </div>
-      <p class="collection-note">Описания хранятся в этом браузере. Чтобы сохранить изображение, скачайте его отдельно.</p>
+      <h3>Галерея изображений</h3>
+      <p class="collection-note">Новые изображения хранятся в этом браузере. Очистка данных браузера удалит их; скачивайте важные работы отдельно.</p>
+      <button class="button alt small" id="gallery-upload-button" type="button">Загрузить изображение</button>
+      <input id="gallery-upload" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+      <p class="collection-note upload-note">PNG, JPEG или WebP до 2,5 МБ. Файл остаётся в браузере до отправки на генерацию.</p>
+      <div class="gallery-grid" id="gallery-list"></div>
+      <button class="button alt small" id="gallery-more" type="button" hidden>Показать ещё</button>
+      <p class="gallery-status" id="gallery-status" role="status" aria-live="polite"></p>
+      <h3>История описаний</h3>
+      <p class="collection-note">Старые записи содержат только описания, а не изображения.</p>
+      <div class="collection-tabs" aria-label="Коллекция">
+        <button class="button alt small" type="button" data-collection="history" aria-pressed="true">Недавние</button>
+        <button class="button alt small" type="button" data-collection="favorites" aria-pressed="false">Избранное</button>
+        <button class="button alt small" type="button" id="clear-history" hidden>Очистить</button>
+      </div>
       <div class="history-grid" id="history-list"></div>
       <div class="favorite-grid" id="favorite-list"></div>
     </section>
@@ -383,7 +434,7 @@
       const favoriteKey = 'ii-bot-favorites-v1';
       const models = $$('.model'), styles = $$('#styles .chip');
       const prompt = $('#prompt'), canvas = $('#canvas'), count = $('#count'), notice = $('#notice'), status = $('#status');
-      let model = models[0], style = styles[0], busy = false, lastCreated = null, currentCollection = 'history', activeWorld = 'world';
+      let model = models[0], style = styles[0], busy = false, lastCreated = null, currentCollection = 'history', activeWorld = 'world', reference = null;
 
       function toast(text) { const el = $('#toast'); el.textContent = text; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2800); }
       function setStatus(state) {
@@ -640,15 +691,18 @@
         const text = prompt.value.trim();
         if (text.length < 3) { toast('Сначала опишите свой мир'); prompt.focus(); return; }
         if (busy) return;
+        if (reference && model.dataset.model !== 'gpt-image') { showNotice('Для работы с исходным изображением выберите GPT Image 2.'); toast('Выберите GPT Image 2'); return; }
+        if (reference && reference.image.length > 3_500_000) { showNotice('Исходное изображение слишком большое: выберите изображение до 2,5 МБ.'); toast('Изображение слишком большое'); return; }
         busy = true;
         const btn = $('#create-button'); btn.classList.add('generating'); btn.disabled = true;
         const stop = showLoading();
         const selectedModel = model, selectedStyle = style, selectedWorld = activeWorld;
+        const selectedReference = reference ? { ...reference, product: $('#reference-product').value } : undefined;
         showNotice('');
         try {
           let res;
           try {
-            res = await fetch('/api/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: text, model: selectedModel.dataset.model, style: selectedStyle.dataset.style, mode: selectedWorld }) });
+            res = await fetch('/api/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: text, model: selectedModel.dataset.model, style: selectedStyle.dataset.style, mode: selectedWorld, reference: selectedReference }) });
           } catch {
             setStatus('error');
             showNotice('Не удалось связаться с сервером. Проверьте соединение и попробуйте ещё раз.');
@@ -665,6 +719,7 @@
           setStatus('live');
           render(text, data.image, selectedModel, selectedStyle, selectedWorld);
           const saved = save({ prompt: text, model: selectedModel.dataset.model, label: selectedModel.dataset.label, style: selectedStyle.dataset.style, world: selectedWorld, date: new Intl.DateTimeFormat('ru', { dateStyle: 'short', timeStyle: 'short' }).format(new Date()) });
+          document.dispatchEvent(new CustomEvent('workshop:created', { detail: { prompt: text, image: data.image, model: selectedModel.dataset.model, label: selectedModel.dataset.label, style: selectedStyle.dataset.style, world: selectedWorld, createdAt: Date.now() } }));
           toast(saved === false ? 'Изображение готово, но историю сохранить не удалось' : 'Изображение готово');
         } finally {
           stop();
@@ -674,6 +729,38 @@
 
       models.forEach((m) => m.onclick = () => { selectModel(m); $('#create').scrollIntoView({ behavior: 'smooth' }); });
       styles.forEach((s) => s.onclick = () => { style = pick(styles, s); });
+      document.addEventListener('workshop:gallery-error', () => toast('Галерея недоступна — скачайте изображение'));
+      document.addEventListener('workshop:open-image', (event) => {
+        const item = event.detail;
+        if (reference) $('#reference-clear').click();
+        restoreScene(item);
+        render(item.prompt, item.image, model, style, item.world || activeWorld);
+      });
+      document.addEventListener('workshop:use-reference', (event) => {
+        const { item, kind } = event.detail;
+        reference = { image: item.image, kind };
+        $('#reference-preview').src = item.image;
+        $('#reference-title').textContent = { edit: 'Редактирование изображения', character: 'Персонаж как образец', merch: 'ИИ-макет мерча' }[kind];
+        $('#reference-help').textContent = {
+          edit: 'Опишите правку: замените фон, удалите объект или улучшите изображение.',
+          character: 'Опишите новую сцену для героя с этого изображения.',
+          merch: 'Выберите предмет и опишите желаемый макет.',
+        }[kind];
+        $('#reference-product').hidden = kind !== 'merch';
+        $('#reference-panel').hidden = false;
+        showNotice('');
+        selectModel(models.find((m) => m.dataset.model === 'gpt-image'));
+        if (kind === 'merch') $('[data-world="merch"]').click();
+        else $('#create').scrollIntoView({ behavior: 'smooth' });
+        prompt.focus({ preventScroll: true });
+        toast('Добавлено исходное изображение. Опишите, что создать.');
+      });
+      $('#reference-clear').onclick = () => {
+        reference = null;
+        $('#reference-panel').hidden = true;
+        $('#reference-preview').removeAttribute('src');
+        showNotice('');
+      };
       $$('[data-world]').forEach((button) => {
         button.onclick = () => {
           $$('[data-world]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
@@ -870,5 +957,7 @@
     })();
   </script>
   <script type="module" src="/tools/ui.js"></script>
+  <script type="module" src="/tools/gallery-ui.js"></script>
+  <script type="module" src="/tools/compare-ui.js"></script>
 </body>
 </html>

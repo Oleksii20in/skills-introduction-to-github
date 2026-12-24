@@ -17,11 +17,11 @@ function setup(fetch) {
   const calls = { render: [], save: [], notice: [], status: [], toast: [], stopped: 0 };
   const button = { classList: { add() {}, remove() {} }, disabled: false };
   const context = vm.createContext({
-    fetch, Intl,
+    fetch, Intl, document: { dispatchEvent() {} }, CustomEvent: class { constructor(type, options) { this.type = type; this.detail = options.detail; } },
     prompt: { value: "A colorful garden", focus() {} },
     model: { dataset: { model: "flux", label: "FLUX 3.1" } },
     style: { dataset: { style: "photo" }, textContent: "Фото" },
-    activeWorld: "world", busy: false,
+    activeWorld: "world", busy: false, reference: null,
     $: () => button,
     showLoading: () => () => { calls.stopped++; },
     showNotice: (text) => calls.notice.push(text),
@@ -65,6 +65,28 @@ test("network failure displays an error without adding a result", async () => {
   assert.equal(calls.save.length, 0);
   assert.equal(button.disabled, false);
   assert.equal(context.busy, false);
+});
+
+test("a reference cannot be sent with an unsupported model", async () => {
+  let requests = 0;
+  const { context, calls } = setup(async () => { requests++; });
+  context.reference = { image: "data:image/png;base64,abc", kind: "edit" };
+  await context.createScene();
+  assert.equal(requests, 0);
+  assert.match(calls.notice.at(-1), /GPT Image 2/);
+});
+
+test("a reference request carries the chosen purpose and product", async () => {
+  let sent;
+  const { context, button } = setup(async (_url, options) => {
+    sent = JSON.parse(options.body);
+    return { ok: false, json: async () => ({ error: "mock" }) };
+  });
+  context.model = { dataset: { model: "gpt-image", label: "GPT Image 2" } };
+  context.reference = { image: "data:image/png;base64,abc", kind: "merch" };
+  context.$ = (selector) => selector === "#reference-product" ? { value: "mug" } : button;
+  await context.createScene();
+  assert.deepEqual(sent.reference, { image: "data:image/png;base64,abc", kind: "merch", product: "mug" });
 });
 
 test("the result keeps the model and style selected when the request started", async () => {

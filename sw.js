@@ -1,5 +1,5 @@
-const CACHE = 'ii-bot-v7';
-const SHELL = ['/', '/manifest.webmanifest', '/icon.svg', '/tools/core.js', '/tools/ui.js', '/tools/i18n.js'];
+const CACHE = 'ii-bot-v8';
+const SHELL = ['/', '/manifest.webmanifest', '/icon.svg', '/tools/core.js', '/tools/ui.js', '/tools/i18n.js', '/tools/gallery.js', '/tools/gallery-ui.js', '/tools/compare-ui.js'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)));

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { gatewayErrorResponse, imageDimensions } from "../api/generate.js";
+import { gatewayErrorResponse, imageDimensions, referencePrompt, POST } from "../api/generate.js";
 
 test("Recraft uses supported sizes instead of aspectRatio for each workshop", () => {
   assert.deepEqual(imageDimensions("recraft", "world"), { size: "1024x1024" });
@@ -32,4 +32,57 @@ test("other gateway errors retain their existing responses", async () => {
   const unavailable = gatewayErrorResponse("Unexpected upstream failure");
   assert.equal(unavailable.status, 502);
   assert.equal((await unavailable.json()).error, "Модель сейчас недоступна. Попробуйте другую или повторите позже.");
+});
+
+test("reference image requests validate format, size, purpose and product", async () => {
+  const image = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aF7sAAAAASUVORK5CYII=";
+  for (const kind of ["edit", "character", "merch"]) {
+    const result = referencePrompt({ image, kind, product: "mug" }, "A space garden");
+    assert.equal(result.images[0], image);
+    assert.match(result.text, /space garden/);
+  }
+  for (const ref of [
+    { image: "data:image/png;base64,YWJj", kind: "edit" },
+    { image: "https://example.com/image.png", kind: "edit" },
+    { image, kind: "merch", product: "__proto__" },
+    { image, kind: "other" },
+    { image: "x".repeat(3_500_001), kind: "edit" },
+  ]) assert.equal(referencePrompt(ref, "A space garden"), null);
+  const response = await POST(new Request("http://localhost/api/generate", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ prompt: "Space garden", model: "flux", reference: { image, kind: "edit" } }),
+  }));
+  assert.equal(response.status, 400);
+});
+
+test("editing passes the source image to the gateway SDK", async () => {
+  const image = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aF7sAAAAASUVORK5CYII=";
+  const originalFetch = globalThis.fetch;
+  const originalError = console.error;
+  const originalKey = process.env.AI_GATEWAY_API_KEY;
+  let sent;
+  try {
+    process.env.AI_GATEWAY_API_KEY = "test-only";
+    console.error = () => {};
+    globalThis.fetch = async (_url, init) => {
+      sent = JSON.parse(init.body);
+      return new Response(JSON.stringify({ error: { message: "mock provider error" } }), {
+        status: 400, headers: { "Content-Type": "application/json" },
+      });
+    };
+    const response = await POST(new Request("http://localhost/api/generate", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt: "Change the sky", model: "gpt-image", reference: { image, kind: "edit" } }),
+    }));
+    assert.equal(response.status, 502);
+    assert.match(sent.prompt, /Change the sky/);
+    assert.equal(sent.files.length, 1);
+    assert.equal(sent.files[0].mediaType, "image/png");
+    assert.equal(sent.files[0].data, image.split(",")[1]);
+  } finally {
+    globalThis.fetch = originalFetch;
+    console.error = originalError;
+    if (originalKey === undefined) delete process.env.AI_GATEWAY_API_KEY;
+    else process.env.AI_GATEWAY_API_KEY = originalKey;
+  }
 });

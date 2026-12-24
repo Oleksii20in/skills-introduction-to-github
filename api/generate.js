@@ -55,6 +55,25 @@ export function gatewayErrorResponse(message) {
   return json({ error: "Модель сейчас недоступна. Попробуйте другую или повторите позже." }, 502);
 }
 
+export function referencePrompt(reference, prompt) {
+  if (!reference || typeof reference !== "object" || typeof reference.image !== "string" ||
+      reference.image.length > 3_500_000 ||
+      !["edit", "character", "merch"].includes(reference.kind)) return null;
+  const match = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(reference.image);
+  if (!match || match[2].length % 4 !== 0) return null;
+  const bytes = Buffer.from(match[2], "base64");
+  const valid = match[1] === "png" ? bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))
+    : match[1] === "jpeg" ? bytes.subarray(0, 3).equals(Buffer.from([255, 216, 255]))
+      : bytes.subarray(0, 4).toString() === "RIFF" && bytes.subarray(8, 12).toString() === "WEBP";
+  if (!valid) return null;
+  const products = { shirt: "T-shirt", hoodie: "hoodie", mug: "mug" };
+  if (reference.kind === "merch" && !Object.hasOwn(products, reference.product)) return null;
+  const instruction = reference.kind === "edit" ? "Edit the supplied image as instructed, preserving unrelated details."
+    : reference.kind === "character" ? "Use the character in the supplied image as a visual reference, keeping recognizable features in the new scene."
+      : `Create a realistic ${products[reference.product]} mockup using the supplied image as the printed design.`;
+  return { text: `${instruction} ${prompt}`, images: [reference.image] };
+}
+
 export async function POST(request) {
   let body;
   try {
@@ -68,16 +87,22 @@ export async function POST(request) {
     return json({ error: "Опишите сцену хотя бы парой слов" }, 400);
   }
 
-  const modelKey = typeof body?.model === "string" && body.model in MODELS ? body.model : "gpt-image";
+  const modelKey = typeof body?.model === "string" && Object.hasOwn(MODELS, body.model) ? body.model : "gpt-image";
   const style = typeof body?.style === "string" && STYLES.has(body.style) ? body.style : "cinematic";
-  const mode = typeof body?.mode === "string" && MODES[body.mode] ? body.mode : "world";
+  const mode = typeof body?.mode === "string" && Object.hasOwn(MODES, body.mode) ? body.mode : "world";
   const modeConfig = MODES[mode];
   const panelCount = mode === "manga" ? "with 4 distinct panels" : mode === "merch" ? "as a polished physical mockup" : "";
+  const referenceText = body?.reference?.kind === "character" ? `${prompt}. ${modeConfig.suffix}. Style: ${STYLE_HINTS[style]}.`
+    : body?.reference?.kind === "merch" ? `${prompt}. Style: ${STYLE_HINTS[style]}.` : prompt;
+  const reference = body?.reference === undefined ? undefined : referencePrompt(body.reference, referenceText);
+  if (body?.reference !== undefined && (!reference || body?.model !== "gpt-image")) {
+    return json({ error: "Для работы с изображением выберите GPT Image 2 и изображение PNG, JPEG или WebP до 2,5 МБ." }, 400);
+  }
 
   try {
     const { image } = await generateImage({
       model: MODELS[modelKey],
-      prompt: `${prompt}. ${modeConfig.suffix}. ${panelCount}. Style: ${STYLE_HINTS[style]}. Original artwork, rich detail, no text or watermarks.`,
+      prompt: reference || `${prompt}. ${modeConfig.suffix}. ${panelCount}. Style: ${STYLE_HINTS[style]}. Original artwork, rich detail, no text or watermarks.`,
       ...imageDimensions(modelKey, mode),
     });
     return json({ image: `data:${image.mediaType || "image/png"};base64,${image.base64}`, model: MODELS[modelKey] });
