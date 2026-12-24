@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090a12">
+  <meta name="description" content="ИИ БОТ №1 — творческая мастерская: опишите мир словами и получите изображение от лучших моделей генерации.">
+  <meta property="og:title" content="ИИ БОТ №1 — Творческая вселенная">
+  <meta property="og:description" content="Опишите мир словами — получите изображение.">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>ИИ БОТ №1 — Творческая вселенная</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g'%3E%3Cstop stop-color='%23b79cff'/%3E%3Cstop offset='1' stop-color='%2379ead7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%23090a12'/%3E%3Ccircle cx='32' cy='32' r='14' fill='url(%23g)'/%3E%3C/svg%3E">
+  <style>
+    @property --angle{syntax:"<angle>";inherits:false;initial-value:0deg}
+    :root{
+      --bg:#090a12;--ink:#f8f7ff;--muted:#a3a3b4;--glass:rgba(24,24,38,.72);
+      --line:rgba(255,255,255,.09);--violet:#b79cff;--cyan:#79ead7;--radius:26px;
+      --display:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      --body:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;background:var(--bg)}
+    body{margin:0;min-width:320px;color:var(--ink);font:15px/1.55 var(--body);background:var(--bg);overflow-x:hidden}
+    button,textarea{font:inherit}button{cursor:pointer;color:inherit}button:disabled{cursor:progress}
+    a{color:inherit;text-decoration:none}
+    body::before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(circle at 15% 15%,rgba(126,91,194,.16),transparent 28%),radial-gradient(circle at 85% 25%,rgba(53,186,166,.11),transparent 25%),linear-gradient(#090a12,#0d0d18)}
+    #stars{position:fixed;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none;opacity:.7}
+    .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+    .shell{width:min(1180px,calc(100% - 40px));margin:auto}
+
+    .topbar{height:84px;display:flex;align-items:center;justify-content:space-between}
+    .brand{display:flex;align-items:center;gap:11px;font:800 13px var(--display);letter-spacing:.1em}
+    .brand-mark{width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:linear-gradient(135deg,rgba(183,156,255,.24),rgba(121,234,215,.12))}
+    .brand-mark i{width:11px;height:11px;border-radius:50%;background:var(--violet);box-shadow:0 0 14px var(--violet),14px 0 0 -3px var(--cyan),-14px 0 0 -3px #ff86bd}
+    .status-chip{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:99px;background:rgba(255,255,255,.025);color:#b6b6c5;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+    .status-chip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--muted)}
+    .status-chip[data-state="live"]::before{background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+    .status-chip[data-state="demo"]::before{background:#ffc66d;box-shadow:0 0 10px #ffc66d}
+    .top-actions{display:flex;align-items:center;gap:8px}
+    .sound-button{width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:rgba(255,255,255,.035);display:grid;place-items:center;font-size:14px}
+    .sound-button[aria-pressed="true"]{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 18px rgba(121,234,215,.12)}
+    .world-switcher{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px 0 -4px}
+    .world-switcher button{min-height:72px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.025);text-align:left;padding:13px 15px}
+    .world-switcher button span{display:block;font-size:10px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
+    .world-switcher button strong{display:block;margin-top:4px;font-family:var(--display);font-size:13px}
+    .world-switcher button[aria-pressed="true"]{border-color:var(--cyan);background:linear-gradient(135deg,rgba(121,234,215,.1),rgba(183,156,255,.08))}
+    .mode-panel{display:none}.mode-panel.active{display:block}
+    .manga-layout{position:absolute;inset:38px 24px 82px;display:grid;grid-template-columns:1.15fr .85fr;grid-template-rows:1fr 1fr;gap:6px;transform:rotate(-.5deg)}
+    .manga-panel{border:3px solid #090a12;background:linear-gradient(145deg,rgba(248,247,255,.92),rgba(183,156,255,.42));box-shadow:inset 0 0 24px rgba(9,10,18,.22)}
+    .manga-panel:nth-child(1){grid-row:1/3}.manga-panel:nth-child(2){background:linear-gradient(145deg,#79ead766,#f8f7ffcc)}.manga-panel:nth-child(3){background:linear-gradient(145deg,#ff86bd66,#f8f7ffcc)}
+    .manga-panel::after{content:"";display:block;width:70%;height:24%;margin:58% auto 0;border-radius:50%;background:rgba(9,10,18,.12)}
+    .merch-layout{position:absolute;inset:20px;display:grid;place-items:center}.merch-product{position:relative;width:min(58%,300px);aspect-ratio:.78;border-radius:42% 42% 18% 18%;background:linear-gradient(145deg,#ece9f5,#9f9aaa);box-shadow:inset 18px 0 32px rgba(255,255,255,.25),0 30px 60px rgba(0,0,0,.35)}
+    .merch-product::before,.merch-product::after{content:"";position:absolute;top:20px;width:34%;height:24%;border:10px solid #cecbd5;border-bottom:0;border-radius:80% 80% 0 0}.merch-product::before{left:-24%}.merch-product::after{right:-24%}
+    .merch-print{position:absolute;left:50%;top:37%;width:42%;aspect-ratio:1;transform:translate(-50%,-50%) rotate(-4deg);display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#b79cff,#79ead7);box-shadow:0 12px 30px rgba(8,8,16,.25);font:800 clamp(18px,3vw,32px) var(--display);color:#11111a}
+
+    .hero{min-height:600px;display:grid;grid-template-columns:1.05fr .95fr;align-items:center}
+    .kicker{display:flex;align-items:center;gap:12px;color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
+    .kicker::before{content:"";width:44px;height:1px;background:linear-gradient(90deg,var(--cyan),transparent)}
+    h1{max-width:720px;margin:20px 0 24px;font:800 clamp(48px,7.4vw,100px)/.9 var(--display);letter-spacing:-.05em;text-transform:uppercase;text-wrap:balance}
+    h1 span{display:block;color:transparent;-webkit-text-stroke:1.5px rgba(248,247,255,.8)}
+    .hero-copy{max-width:520px;margin:0 0 32px;color:#bbbaca;font-size:17px;text-wrap:pretty}
+    .hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+    .button{min-height:54px;padding:0 22px;border:0;border-radius:16px;display:inline-flex;align-items:center;justify-content:center;gap:12px;background:var(--ink);color:#10111a;font-weight:800;transition:transform .25s,box-shadow .25s}
+    .button:hover{transform:translateY(-3px);box-shadow:0 20px 55px rgba(183,156,255,.22)}
+    .button.alt{border:1px solid var(--line);background:rgba(255,255,255,.035);color:var(--ink)}
+    .button.small{min-height:42px;padding:0 16px;border-radius:12px;font-size:13px}
+    :is(.button,.model,.glass-card,.nav-btn,.chip,.icon-btn,textarea):focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+    .orbital{position:relative;height:500px;display:grid;place-items:center}
+    .planet{width:min(380px,75%);aspect-ratio:1;border-radius:50%;position:relative;background:radial-gradient(circle at 35% 30%,#d3c2ff 0 5%,transparent 6%),radial-gradient(circle at 65% 72%,rgba(121,234,215,.85),transparent 10%),conic-gradient(from 210deg,#a78de8,#3f6a78,#ff9abe,#7e64b6,#a78de8);box-shadow:inset -50px -30px 90px rgba(8,7,20,.84),inset 30px 20px 50px rgba(255,255,255,.12),0 0 90px rgba(183,156,255,.26);animation:planetFloat 7s ease-in-out infinite}
+    .planet::before{content:"";position:absolute;inset:-23%;border:1px solid rgba(255,255,255,.14);border-radius:50%;transform:rotate(-20deg) scaleY(.34)}
+    .planet::after{content:"";position:absolute;inset:16%;border-radius:50%;border:1px dashed rgba(255,255,255,.13);animation:spin 18s linear infinite}
+    .orbit-label{position:absolute;width:106px;height:106px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;background:rgba(12,12,23,.72);backdrop-filter:blur(12px);font:800 9px/1.4 var(--display);text-align:center;letter-spacing:.1em;animation:labelFloat 5s ease-in-out infinite}
+    .orbit-label.one{top:8%;right:2%}.orbit-label.two{bottom:10%;left:2%;animation-delay:-2s}
+    @keyframes planetFloat{50%{transform:translateY(-16px) rotate(4deg)}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes labelFloat{50%{transform:translateY(-9px)}}
+    .marquee{height:42px;overflow:hidden;border-block:1px solid var(--line);color:#8a8a9c}
+    .marquee-track{height:100%;display:flex;align-items:center;width:max-content;animation:marquee 28s linear infinite}
+    .marquee-track span{padding:0 28px;font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}.marquee-track b{color:var(--violet)}
+    @keyframes marquee{to{transform:translateX(-50%)}}
+
+    .section{padding:100px 0 20px;scroll-margin-top:10px}
+    .section-heading{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:24px}
+    .section-heading h2{margin:0;font:800 clamp(28px,4.4vw,52px)/1 var(--display);letter-spacing:-.04em;text-transform:uppercase}
+    .section-heading p{max-width:420px;margin:0;color:var(--muted);text-align:right;text-wrap:pretty}
+
+    .model-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .model{min-height:170px;position:relative;overflow:hidden;padding:20px;border:1px solid var(--line);border-radius:var(--radius);background:var(--glass);text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:20px;transition:transform .25s,border-color .25s}
+    .model:hover{transform:translateY(-5px);border-color:rgba(183,156,255,.32)}
+    .model[aria-pressed="true"]{border-color:var(--cyan);background:linear-gradient(135deg,rgba(121,234,215,.09),rgba(24,24,38,.72))}
+    .model-top{display:flex;justify-content:space-between;align-items:center;color:#8a8a9c;font-size:10px;font-weight:800;letter-spacing:.15em}
+    .model-dot{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center}
+    .model[aria-pressed="true"] .model-dot::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+    .model strong{display:block;font:800 17px var(--display);letter-spacing:-.02em}.model small{color:var(--muted)}
+
+    .studio{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:14px}
+    .studio-panel,.canvas-panel{border:1px solid var(--line);border-radius:32px;background:var(--glass);backdrop-filter:blur(18px)}
+    .studio-panel{padding:24px;display:flex;flex-direction:column;gap:18px}.canvas-panel{padding:12px}
+    .field-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.field-head label,.field-label{font-size:12px;font-weight:800}.counter{color:#8a8a9c;font-size:11px}
+    textarea{width:100%;height:150px;resize:none;padding:16px;border:1px solid var(--line);border-radius:18px;background:rgba(7,8,16,.66);color:var(--ink);line-height:1.6}textarea::placeholder{color:#6f6f84}
+    .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .chip{border:1px solid var(--line);border-radius:99px;padding:8px 12px;background:rgba(255,255,255,.035);color:#c4c3d2;font-size:12px;font-weight:600}
+    .chip:hover{border-color:rgba(183,156,255,.5);color:var(--ink)}
+    .chip[aria-pressed="true"]{border-color:var(--violet);background:rgba(183,156,255,.16);color:var(--ink)}
+    .idea-tools{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(110deg,rgba(183,156,255,.08),rgba(121,234,215,.035))}
+    .idea-tools span{color:var(--muted);font-size:12px}
+    .idea-tools button{border:0;background:transparent;color:var(--cyan);font-size:12px;font-weight:800}
+    .idea-tools button:hover{color:var(--ink)}
+    .ingredient-list{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}
+    .ingredient{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:99px;padding:5px 8px;color:#77778a;font-size:10px;transition:color .2s,border-color .2s,background .2s}
+    .ingredient::before{content:"○";font-size:10px}
+    .ingredient.ready{color:var(--cyan);border-color:rgba(121,234,215,.28);background:rgba(121,234,215,.05)}
+    .ingredient.ready::before{content:"✓"}
+    .prompt-meter{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:9px;color:#77778a;font-size:10px}
+    .prompt-meter strong{color:var(--muted);font-weight:600}
+    .scroll-reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+    .scroll-reveal.is-visible{opacity:1;transform:translateY(0)}
+    .scroll-reveal[data-delay="1"]{transition-delay:.08s}.scroll-reveal[data-delay="2"]{transition-delay:.16s}.scroll-reveal[data-delay="3"]{transition-delay:.24s}
+    @media(prefers-reduced-motion:reduce){.scroll-reveal{opacity:1;transform:none;transition:none}}
+    .create-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:6px}
+    .selected{color:var(--muted);font-size:12px}.selected strong{color:var(--cyan)}.hint{display:block;color:#6f6f84;font-size:11px}
+    .generating{animation:pulse 1s ease-in-out infinite}@keyframes pulse{50%{filter:brightness(1.3);transform:scale(.985)}}
+
+    .canvas{aspect-ratio:1;width:100%;position:relative;overflow:hidden;border-radius:22px;background:#111220;isolation:isolate}
+    .canvas::before{content:"";position:absolute;inset:-20%;z-index:-1;background:conic-gradient(from var(--angle),#4b326d,#183f50,#b75d7c,#4b326d);filter:blur(45px);opacity:.55;animation:colorTurn 12s linear infinite}
+    @keyframes colorTurn{to{--angle:360deg}}
+    .canvas-empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#8a8a9c;padding:20px}
+    .canvas-empty .ring{width:84px;height:84px;margin:0 auto 18px;border:1px dashed rgba(255,255,255,.25);border-radius:50%;animation:spin 14s linear infinite}
+    .canvas img,.canvas canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:reveal .8s ease both}
+    @keyframes reveal{from{opacity:0;transform:scale(1.04);filter:blur(10px)}}
+    .canvas-loading{position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:rgba(9,10,18,.55);backdrop-filter:blur(6px);text-align:center;font-size:13px;color:#d1cfdc}
+    .canvas-loading .ring{width:64px;height:64px;margin:0 auto 14px;border:2px solid rgba(255,255,255,.12);border-top-color:var(--cyan);border-radius:50%;animation:spin 1s linear infinite}
+    .canvas-meta{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:70px 24px 22px;background:linear-gradient(180deg,transparent,rgba(6,7,14,.85))}
+    .canvas-meta .live{display:inline-flex;align-items:center;gap:7px;margin-bottom:8px;font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+    .canvas-meta .live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+    .canvas-meta .live.demo::before{background:#ffc66d;box-shadow:0 0 12px #ffc66d}
+    .canvas-meta h3{max-width:80%;margin:0;font:800 clamp(18px,2.4vw,26px)/1.15 var(--display);letter-spacing:-.02em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .canvas-tools{position:absolute;z-index:3;right:14px;top:14px;display:flex;gap:7px}
+    .icon-btn{min-width:42px;height:42px;padding:0 12px;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:rgba(8,9,16,.72);backdrop-filter:blur(10px);font-size:12px;font-weight:800}
+    .icon-btn:hover{border-color:var(--cyan)}
+    .notice{margin:10px 4px 2px;font-size:12px;color:var(--muted)}.notice a{color:var(--cyan);text-decoration:underline}
+
+    .city-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+    .glass-card{min-height:200px;padding:18px;border:1px solid var(--line);border-radius:22px;background:rgba(255,255,255,.025);text-align:left;display:flex;flex-direction:column;gap:4px;transition:transform .25s,border-color .25s,background .25s}
+    .glass-card:hover,.glass-card[aria-pressed="true"]{transform:translateY(-5px);border-color:rgba(183,156,255,.32);background:rgba(183,156,255,.06)}
+    .avatar{width:56px;height:56px;margin-bottom:12px;border-radius:18px;display:grid;place-items:center;font:800 22px var(--display);color:#10111a}
+    .glass-card strong{font-family:var(--display);font-size:16px}.glass-card small{color:var(--cyan);font-weight:800}.glass-card p{margin:6px 0 0;color:var(--muted);font-size:13px}
+    .reply{margin-top:12px;padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:rgba(183,156,255,.05);color:#d5d0e4;display:flex;justify-content:space-between;align-items:center;gap:12px}
+
+    .history-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .history-row{display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.025)}
+    .history-row strong{display:block;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.history-row small{color:var(--muted)}
+    .history-empty{grid-column:1/-1}
+
+    footer{padding:70px 0 120px;color:#77778a;font-size:11px;text-align:center;letter-spacing:.12em}
+    .dock-wrap{position:fixed;z-index:20;left:0;right:0;bottom:18px;display:flex;justify-content:center;pointer-events:none}
+    .dock{pointer-events:auto;height:62px;display:flex;align-items:center;gap:4px;padding:6px;border:1px solid rgba(255,255,255,.1);border-radius:19px;background:rgba(17,17,29,.82);box-shadow:0 18px 50px rgba(0,0,0,.38);backdrop-filter:blur(18px)}
+    .nav-btn{width:94px;height:48px;border:0;border-radius:14px;background:transparent;color:#8f8fa2;font-size:11px;font-weight:600}
+    .nav-btn.active,.nav-btn:hover{color:var(--ink);background:rgba(183,156,255,.14)}
+    .toast{position:fixed;z-index:30;left:50%;bottom:94px;max-width:calc(100% - 32px);transform:translate(-50%,30px);padding:11px 16px;border:1px solid var(--line);border-radius:16px;background:#202031;color:var(--ink);font-size:13px;opacity:0;pointer-events:none;transition:.25s}
+    .toast.show{opacity:1;transform:translate(-50%,0)}
+    .session-bar{display:grid;grid-template-columns:1.4fr repeat(3,auto);gap:8px;margin:-28px 0 0;border:1px solid var(--line);border-radius:18px;padding:10px;background:rgba(18,18,31,.72);backdrop-filter:blur(14px)}
+    .session-bar strong{align-self:center;padding:0 8px;font-size:12px}.session-metric{min-width:92px;padding:8px 10px;border-left:1px solid var(--line);text-align:center}.session-metric span{display:block;color:#77778a;font-size:9px;text-transform:uppercase;letter-spacing:.12em}.session-metric b{font-size:13px}
+    .challenge{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;margin:38px 0 -38px;padding:15px 18px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(100deg,rgba(183,156,255,.09),rgba(121,234,215,.035))}
+    .challenge-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:rgba(255,255,255,.06);font-size:20px}.challenge strong{display:block;font-size:13px}.challenge small{color:var(--muted)}
+    .challenge button{white-space:nowrap}
+    .collection-tabs{display:flex;gap:7px}.collection-tabs button[aria-pressed="true"]{background:var(--ink);color:#10111a;border-color:var(--ink)}
+    .favorite-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.favorite-grid:empty{display:none}
+    .favorite-card{padding:16px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.025)}
+    .favorite-card strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px}.favorite-card small{display:block;margin:5px 0 10px;color:var(--muted)}
+    .favorite-card .card-actions{display:flex;gap:7px}.favorite-card button{flex:1}
+    .canvas.stage-focus{position:fixed;z-index:100;inset:18px;width:auto;height:auto;aspect-ratio:auto;border-radius:24px;box-shadow:0 0 0 999px rgba(5,5,10,.92);animation:stageIn .28s ease both}
+    .canvas.stage-focus .canvas-meta{padding-bottom:28px}.canvas.stage-focus .canvas-meta h3{max-width:70%;font-size:clamp(22px,4vw,42px)}
+    @keyframes stageIn{from{opacity:0;transform:scale(.96)}}
+    .stage-focus-tools{position:fixed;z-index:101}
+    .canvas-shortcuts{position:absolute;left:14px;top:14px;z-index:3;display:flex;gap:6px}.canvas-shortcuts span{padding:5px 8px;border:1px solid rgba(255,255,255,.12);border-radius:8px;background:rgba(8,9,16,.64);color:#b9b9c8;font-size:9px;letter-spacing:.06em}
+
+    @media(max-width:900px){.hero{grid-template-columns:1fr .8fr}.orbital{height:420px}.model-grid{grid-template-columns:repeat(2,1fr)}.studio{grid-template-columns:1fr}.city-grid{grid-template-columns:repeat(2,1fr)}.history-grid,.favorite-grid{grid-template-columns:repeat(2,1fr)}.session-bar{grid-template-columns:1.2fr repeat(3,auto)}}
+    @media(max-width:620px){.shell{width:calc(100% - 28px)}.topbar{height:68px}.session-bar{grid-template-columns:1fr 1fr 1fr;margin-top:0}.session-bar strong{grid-column:1/-1;text-align:center;padding:4px}.session-metric{min-width:0;border-left:0;border-top:1px solid var(--line)}.session-metric:nth-of-type(4){display:none}.challenge{grid-template-columns:auto 1fr;margin:28px 0 -28px}.challenge button{grid-column:1/-1;width:100%}.hero{min-height:auto;padding:40px 0 60px;grid-template-columns:1fr}.orbital{display:none}.hero-copy{font-size:15px}.hero-actions .button{flex:1}.section{padding-top:72px}.section-heading{align-items:start;flex-direction:column}.section-heading p{text-align:left}.model-grid{grid-template-columns:1fr 1fr}.model{min-height:140px;padding:15px}.model strong{font-size:14px}.studio-panel{padding:16px}.create-bar{align-items:stretch;flex-direction:column}.create-bar .button{width:100%}.city-grid,.history-grid,.favorite-grid{grid-template-columns:1fr}.glass-card{min-height:auto}.reply{flex-direction:column;align-items:stretch}.dock-wrap{bottom:10px}.dock{width:calc(100% - 20px)}.nav-btn{flex:1;width:auto}.canvas.stage-focus{inset:8px;border-radius:18px}.collection-tabs{width:100%}.collection-tabs button{flex:1}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition:none!important}}
+  </style>
+  <script type="module" src="/analytics.js"></script>
+</head>
+<body>
+  <canvas id="stars" aria-hidden="true"></canvas>
+  <header class="topbar shell">
+    <a class="brand" href="#top" aria-label="ИИ БОТ №1, на главную"><span class="brand-mark"><i></i></span><span>ИИ БОТ №1</span></a>
+    <div class="top-actions">
+      <button class="sound-button" id="sound-toggle" type="button" aria-label="Включить фоновую мелодию" aria-pressed="false" title="Фоновая мелодия">♪</button>
+      <div class="status-chip" id="status" data-state="checking">Проверка ядра…</div>
+    </div>
+  </header>
+  <div class="session-bar shell" aria-label="Творческая сессия">
+    <strong id="session-title">Творческая сессия · День 1</strong>
+    <div class="session-metric"><span>Миров</span><b id="world-count">0</b></div>
+    <div class="session-metric"><span>Избранное</span><b id="favorite-count">0</b></div>
+    <div class="session-metric"><span>Лучший стиль</span><b id="top-style">Кино</b></div>
+  </div>
+
+  <main id="top">
+    <section class="hero shell" aria-labelledby="hero-title">
+      <div>
+        <div class="kicker">Idea engine</div>
+        <h1 id="hero-title">Создай<span>свой мир</span></h1>
+        <p class="hero-copy">Опишите сцену словами — шесть лучших моделей генерации превратят её в изображение за несколько секунд.</p>
+        <div class="hero-actions"><a class="button" href="#create">Войти в мастерскую <span aria-hidden="true">↗</span></a><a class="button alt" href="#models">Выбрать модель</a></div>
+      </div>
+      <div class="orbital" aria-hidden="true">
+        <div class="planet"></div>
+        <div class="orbit-label one">NEURAL<br>VISION</div>
+        <div class="orbit-label two">IMAGE<br>LAB</div>
+      </div>
+    </section>
+    <div class="marquee" aria-hidden="true"><div class="marquee-track"><span><b>✦</b> Визуальные идеи</span><span><b>✦</b> Сторителлинг</span><span><b>✦</b> Генеративные миры</span><span><b>✦</b> Креативный движок</span><span><b>✦</b> Визуальные идеи</span><span><b>✦</b> Сторителлинг</span><span><b>✦</b> Генеративные миры</span><span><b>✦</b> Креативный движок</span></div></div>
+    <div class="world-switcher shell" role="group" aria-label="Мастерские вселенной">
+      <button type="button" data-world="world" aria-pressed="true"><span>01 · World</span><strong>Мир ИИ</strong></button>
+      <button type="button" data-world="manga" aria-pressed="false"><span>02 · Manga</span><strong>Манга студия</strong></button>
+      <button type="button" data-world="merch" aria-pressed="false"><span>03 · Merch</span><strong>Мастерская мерча</strong></button>
+    </div>
+    <div class="challenge shell" id="daily-challenge">
+      <div class="challenge-icon" aria-hidden="true">✦</div>
+      <div><strong>Вызов дня</strong><small id="challenge-text">Создай мир без обычного неба.</small></div>
+      <button class="button alt small" type="button" id="accept-challenge">Принять вызов</button>
+    </div>
+
+    <section class="section shell" id="models" aria-labelledby="models-title">
+      <div class="section-heading"><h2 id="models-title">Выбери<br>модель</h2><p>Каждая модель видит мир по-своему. Нажмите на карточку — и она станет вашим кистью.</p></div>
+      <div class="model-grid" role="group" aria-label="Модели генерации">
+        <button class="model" type="button" data-model="gpt-image" data-label="GPT Image 2" aria-pressed="true"><span class="model-top">OPENAI<span class="model-dot"></span></span><span><strong>GPT Image 2</strong><small>Точное следование описанию</small></span></button>
+        <button class="model" type="button" data-model="flux" data-label="FLUX 3.1" aria-pressed="false"><span class="model-top">BLACK FOREST LABS<span class="model-dot"></span></span><span><strong>FLUX 3.1</strong><small>Фотореализм и детали</small></span></button>
+        <button class="model" type="button" data-model="kling" data-label="Kling Image 4.0" aria-pressed="false"><span class="model-top">KLING AI<span class="model-dot"></span></span><span><strong>Kling Image 4.0</strong><small>Кинематографичные кадры</small></span></button>
+        <button class="model" type="button" data-model="seedream" data-label="Seedream 5.5" aria-pressed="false"><span class="model-top">BYTEDANCE<span class="model-dot"></span></span><span><strong>Seedream 5.5</strong><small>Яркие сцены и цвет</small></span></button>
+        <button class="model" type="button" data-model="recraft" data-label="Recraft V4.1" aria-pressed="false"><span class="model-top">RECRAFT<span class="model-dot"></span></span><span><strong>Recraft V4.1</strong><small>Иллюстрация и стиль</small></span></button>
+        <button class="model" type="button" data-model="grok" data-label="Grok Imagine 2" aria-pressed="false"><span class="model-top">XAI<span class="model-dot"></span></span><span><strong>Grok Imagine 2</strong><small>Смелые образы</small></span></button>
+      </div>
+    </section>
+
+    <section class="section shell" id="create" aria-labelledby="create-title">
+      <div class="section-heading"><h2 id="create-title">Мастерская</h2><p>Опишите мир одним абзацем: кто, где, какой свет и настроение.</p></div>
+      <div class="studio">
+        <form class="studio-panel" id="studio-form">
+          <div>
+            <div class="field-head"><label for="prompt">Ваше описание</label><span class="counter"><span id="count">0</span> / 400</span></div>
+            <textarea id="prompt" maxlength="400" required placeholder="Например: одинокий космический сад на Луне, биолюминесцентные цветы, туман, розовый рассвет…"></textarea>
+            <div class="chips" aria-label="Готовые идеи">
+              <button class="chip" type="button" data-prompt="Космический сад на Луне с розовыми биолюминесцентными цветами на рассвете">Космический сад</button>
+              <button class="chip" type="button" data-prompt="Неоновый город будущего в дождь, отражения в лужах, летающие трамваи">Неоновый город</button>
+              <button class="chip" type="button" data-prompt="Древний лес, маленький робот-садовник и золотые лучи света сквозь туман">Робот в лесу</button>
+              <button class="chip" type="button" data-prompt="Подводная библиотека, книги-медузы и мягкий бирюзовый свет">Подводная библиотека</button>
+            </div>
+            <div class="idea-tools"><span>Пустая голова? Пусть случай решит.</span><button type="button" id="idea-roulette">🎲 Подбросить идею</button></div>
+            <div class="ingredient-list" aria-label="Состав идеи">
+              <span class="ingredient" data-ingredient="subject">Герой</span>
+              <span class="ingredient" data-ingredient="place">Место</span>
+              <span class="ingredient" data-ingredient="light">Свет</span>
+              <span class="ingredient" data-ingredient="mood">Настроение</span>
+            </div>
+            <div class="prompt-meter"><span>Рецепт сильной сцены</span><strong id="prompt-hint">Добавь детали, чтобы оживить идею</strong></div>
+          </div>
+          <div>
+            <span class="field-label" id="style-label">Стиль</span>
+            <div class="chips" role="group" aria-labelledby="style-label" id="styles">
+              <button class="chip" type="button" data-style="cinematic" aria-pressed="true">Кино</button>
+              <button class="chip" type="button" data-style="photo" aria-pressed="false">Фото</button>
+              <button class="chip" type="button" data-style="anime" aria-pressed="false">Аниме</button>
+              <button class="chip" type="button" data-style="watercolor" aria-pressed="false">Акварель</button>
+              <button class="chip" type="button" data-style="neon" aria-pressed="false">Неон</button>
+              <button class="chip" type="button" data-style="clay" aria-pressed="false">Пластилин</button>
+            </div>
+          </div>
+          <div class="create-bar">
+            <div class="selected">Модель: <strong id="selected">GPT Image 2</strong><span class="hint">Ctrl + Enter — создать</span></div>
+            <button class="button" id="create-button" type="submit">Создать сцену <span aria-hidden="true">✦</span></button>
+          </div>
+        </form>
+        <div class="canvas-panel">
+          <div class="canvas" id="canvas" aria-live="polite" aria-busy="false">
+            <div class="canvas-empty"><div><div class="ring" aria-hidden="true"></div>Здесь появится<br>ваш новый мир</div></div>
+          </div>
+          <p class="notice" id="notice" hidden></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section shell" id="city" aria-labelledby="city-title">
+      <div class="section-heading"><h2 id="city-title">Город ИИ</h2><p>Жители вселенной подскажут, как сделать описание сильнее. Совет можно сразу добавить в промпт.</p></div>
+      <div class="city-grid">
+        <button class="glass-card" type="button" aria-pressed="false" data-name="Луна" data-add="время суток — голубой час, ощущение тишины после дождя" data-reply="Добавь время суток и одно ощущение. Например: «голубой час, тишина после дождя»."><span class="avatar" style="background:linear-gradient(135deg,#d3c2ff,#b79cff)" aria-hidden="true">Л</span><strong>Луна</strong><small>Атмосфера</small><p>Мечтательная художница настроения.</p></button>
+        <button class="glass-card" type="button" aria-pressed="false" data-name="Макс" data-add="главный герой в центре кадра, взгляд с низкой точки" data-reply="Определи главный объект, его движение и ракурс камеры. Низкая точка съёмки добавит масштаба."><span class="avatar" style="background:linear-gradient(135deg,#79ead7,#3fb7a3)" aria-hidden="true">М</span><strong>Макс</strong><small>Концепт-дизайн</small><p>Превращает фантазию в план.</p></button>
+        <button class="glass-card" type="button" aria-pressed="false" data-name="Пиксель" data-add="палитра: глубокий синий и персиковый, акцент — золото" data-reply="Выбери контрастную палитру: два цвета для сцены и один для акцента."><span class="avatar" style="background:linear-gradient(135deg,#ffc66d,#ff86bd)" aria-hidden="true">П</span><strong>Пиксель</strong><small>Визуальный стиль</small><p>Смотрит на мир цветом.</p></button>
+        <button class="glass-card" type="button" aria-pressed="false" data-name="Байт" data-add="высокая детализация, мягкая глубина резкости" data-reply="Генерация идёт через Vercel AI Gateway. История хранится только в вашем браузере."><span class="avatar" style="background:linear-gradient(135deg,#f8f7ff,#a3a3b4)" aria-hidden="true">Б</span><strong>Байт</strong><small>Техно-мудрец</small><p>Объясняет магию интернета.</p></button>
+        <button class="glass-card" type="button" aria-pressed="false" data-name="Кира" data-add="формат манги 4 панели, динамичный ракурс, эмоциональное лицо героя" data-reply="Для манги продумай развилку сюжета: показать ожидание, действие и неожиданный финал в разных панелях."><span class="avatar" style="background:linear-gradient(135deg,#ff86bd,#ffe066)" aria-hidden="true">К</span><strong>Кира</strong><small>Манга-директор</small><p>Раскладывает сцену по панелям.</p></button>
+        <button class="glass-card" type="button" aria-pressed="false" data-name="Вектор" data-add="вариант для футболки, свободная зона вокруг принта, товарный контраст" data-reply="Для мерча оставляй 20–30% пустого пространства и выбирай узнаваемый силуэт для печати на ткани."><span class="avatar" style="background:linear-gradient(135deg,#79ead7,#7e64b6)" aria-hidden="true">В</span><strong>Вектор</strong><small>Дизайнер мерча</small><p>Адаптирует арт под товар.</p></button>
+      </div>
+      <div class="reply" id="reply" aria-live="polite"><span id="reply-text">Выбери жителя вселенной, чтобы услышать совет.</span><button class="button alt small" id="apply-tip" type="button" hidden>Добавить в описание</button></div>
+    </section>
+
+    <section class="section shell" id="history" aria-labelledby="history-title">
+      <div class="section-heading">
+        <h2 id="history-title">Твоя<br>коллекция</h2>
+        <div class="collection-tabs" aria-label="Коллекция">
+          <button class="button alt small" type="button" data-collection="history" aria-pressed="true">Недавние</button>
+          <button class="button alt small" type="button" data-collection="favorites" aria-pressed="false">Избранное</button>
+          <button class="button alt small" type="button" id="clear-history" hidden>Очистить</button>
+        </div>
+      </div>
+      <div class="history-grid" id="history-list"></div>
+      <div class="favorite-grid" id="favorite-list"></div>
+    </section>
+  </main>
+
+  <footer>ИИ БОТ №1 · ТВОРЧЕСКАЯ ВСЕЛЕННАЯ</footer>
+  <nav class="dock-wrap" aria-label="Разделы"><div class="dock">
+    <button class="nav-btn active" type="button" data-target="top">Главная</button>
+    <button class="nav-btn" type="button" data-target="models">Модели</button>
+    <button class="nav-btn" type="button" data-target="create">Создать</button>
+    <button class="nav-btn" type="button" data-target="city">Город</button>
+  </div></nav>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const $ = (s) => document.querySelector(s);
+      const $$ = (s) => [...document.querySelectorAll(s)];
+      const historyKey = 'ii-bot-worlds-v3';
+      const favoriteKey = 'ii-bot-favorites-v1';
+      const models = $$('.model'), styles = $$('#styles .chip');
+      const prompt = $('#prompt'), canvas = $('#canvas'), count = $('#count'), notice = $('#notice'), status = $('#status');
+      let model = models[0], style = styles[0], busy = false, aiAvailable = null, tip = null, lastCreated = null, currentCollection = 'history', activeWorld = 'world';
+
+      function toast(text) { const el = $('#toast'); el.textContent = text; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2800); }
+      function setStatus(state) {
+        aiAvailable = state === 'live' ? true : state === 'demo' ? false : null;
+        status.dataset.state = state;
+        status.textContent = state === 'live' ? 'ИИ-ядро онлайн' : state === 'demo' ? 'Демо-режим' : 'Студия готова';
+      }
+      function pick(list, el) { list.forEach((b) => b.setAttribute('aria-pressed', String(b === el))); return el; }
+      function selectModel(el) { model = pick(models, el); $('#selected').textContent = el.dataset.label; }
+      function syncCount() { count.textContent = prompt.value.length; }
+      function updateIngredients() {
+        const text = prompt.value.trim();
+        const checks = {
+          subject: /робот|человек|девуш|мужчин|кот|дракон|кораб|герой|персонаж|цвет|здание|дом|машин|птиц|дерев|книг|сад|луна|планет/i.test(text),
+          place: /в |на |под |над |город|лес|океан|космос|пустын|дом|улиц|планет|луне|остров|замок|библиотек|станци/i.test(text),
+          light: /свет|сия|свеч|неон|рассвет|закат|сумерк|солнц|лун|ламп|светящ|туман|луч/i.test(text),
+          mood: /уют|спокой|таин|мечт|тревож|радост|мрач|волшеб|эпич|тишин|уют|дожд|атмосфер|романтик/i.test(text),
+        };
+        for (const [name, ready] of Object.entries(checks)) {
+          const item = document.querySelector(`[data-ingredient="${name}"]`);
+          item.classList.toggle("ready", ready);
+        }
+        const score = Object.values(checks).filter(Boolean).length;
+        const hints = ["Добавь героя, место, свет или настроение", "Уже есть зацепка — добавь пару деталей", "Отличный набросок, уточни свет или атмосферу", "Сцена почти готова — добавь настроение", "Отличный рецепт сцены ✨"];
+        $("#prompt-hint").textContent = hints[score];
+      }
+
+      function getHistory() { try { return JSON.parse(localStorage.getItem(historyKey) || '[]').slice(0, 9); } catch { return []; } }
+      function getFavorites() { try { return JSON.parse(localStorage.getItem(favoriteKey) || '[]').slice(0, 12); } catch { return []; } }
+      function save(item) { try { localStorage.setItem(historyKey, JSON.stringify([item, ...getHistory()].slice(0, 9))); } catch {} renderHistory(); updateSessionStats(); }
+      function saveFavorite(item) {
+        const favorites = getFavorites();
+        if (favorites.some((entry) => entry.prompt === item.prompt && entry.model === item.model)) {
+          toast('Этот мир уже в избранном');
+          return;
+        }
+        try {
+          localStorage.setItem(favoriteKey, JSON.stringify([item, ...favorites].slice(0, 12)));
+          renderFavorites();
+          updateSessionStats();
+          toast('Мир сохранён в избранное');
+        } catch {
+          toast('Не удалось сохранить избранное');
+        }
+      }
+      function updateSessionStats() {
+        const history = getHistory(), favorites = getFavorites();
+        $('#world-count').textContent = history.length;
+        $('#favorite-count').textContent = favorites.length;
+        const styleCounts = history.reduce((counts, item) => {
+          counts[item.style] = (counts[item.style] || 0) + 1;
+          return counts;
+        }, {});
+        const topStyle = Object.entries(styleCounts).sort((a, b) => b[1] - a[1])[0]?.[0];
+        const styleLabels = { cinematic: 'Кино', photo: 'Фото', anime: 'Аниме', watercolor: 'Акварель', neon: 'Неон', clay: 'Пластилин' };
+        $('#top-style').textContent = styleLabels[topStyle] || 'Кино';
+        const start = new Date('2026-12-19T00:00:00');
+        const day = Math.max(1, Math.floor((Date.now() - start) / 86400000) + 1);
+        $('#session-title').textContent = `Творческая сессия · День ${day}`;
+      }
+      function renderFavorites() {
+        const box = $('#favorite-list'), favorites = getFavorites();
+        box.replaceChildren();
+        if (!favorites.length) {
+          box.innerHTML = '<div class="history-row history-empty"><div><strong>Избранных миров пока нет</strong><small>Нажмите ★ в мастерской после создания сцены.</small></div></div>';
+          return;
+        }
+        for (const item of favorites) {
+          const card = document.createElement('article');
+          card.className = 'favorite-card';
+          card.innerHTML = '<strong></strong><small></small><div class="card-actions"><button class="button alt small repeat-favorite" type="button">Повторить</button><button class="button alt small remove-favorite" type="button" aria-label="Удалить из избранного">Удалить</button></div>';
+          card.querySelector('strong').textContent = item.prompt;
+          card.querySelector('small').textContent = `${item.label} · ${item.styleLabel}`;
+          card.querySelector('.repeat-favorite').onclick = () => {
+            prompt.value = item.prompt;
+            syncCount();
+            updateIngredients();
+            selectModel(models.find((m) => m.dataset.model === item.model) || models[0]);
+            style = pick(styles, styles.find((s) => s.dataset.style === item.style) || styles[0]);
+            $('#create').scrollIntoView({ behavior: 'smooth' });
+          };
+          card.querySelector('.remove-favorite').onclick = () => {
+            const remaining = getFavorites().filter((entry) => !(entry.prompt === item.prompt && entry.model === item.model));
+            localStorage.setItem(favoriteKey, JSON.stringify(remaining));
+            renderFavorites();
+            updateSessionStats();
+            toast('Удалено из избранного');
+          };
+          box.append(card);
+        }
+      }
+      function renderHistory() {
+        const box = $('#history-list'), items = getHistory();
+        box.replaceChildren();
+        $('#clear-history').hidden = !items.length;
+        if (!items.length) {
+          box.innerHTML = '<div class="history-row history-empty"><div><strong>Пока нет созданных миров</strong><small>Первый результат появится здесь.</small></div></div>';
+          return;
+        }
+        for (const item of items) {
+          const row = document.createElement('div'); row.className = 'history-row';
+          const text = document.createElement('div'); text.innerHTML = '<strong></strong><small></small>';
+          text.querySelector('strong').textContent = item.prompt;
+          text.querySelector('small').textContent = `${item.label} · ${item.date}`;
+          const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'button alt small'; btn.textContent = 'Повторить';
+          btn.onclick = () => {
+            prompt.value = item.prompt; syncCount(); updateIngredients();
+            selectModel(models.find((m) => m.dataset.model === item.model) || models[0]);
+            style = pick(styles, styles.find((s) => s.dataset.style === item.style) || styles[0]);
+            $('#create').scrollIntoView({ behavior: 'smooth' });
+          };
+          row.append(text, btn); box.append(row);
+        }
+        updateSessionStats();
+      }
+
+      function hash(text) { let h = 2166136261; for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619) >>> 0; return h; }
+      function rng(seed) { return () => { seed = (seed + 0x6d2b79f5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+      const PALETTES = [
+        [/розов|рассвет|закат|pink|dawn/i, ['#2a1840', '#e86aa0', '#ffc6a8', '#ffe9c7']],
+        [/неон|город|ночь|киберп|neon|city/i, ['#0b0b24', '#ff3fb4', '#33e1ff', '#ffe066']],
+        [/лес|сад|трава|forest|garden/i, ['#0d2018', '#2f7d5a', '#c9e27a', '#ffd76a']],
+        [/мор|океан|вода|подвод|sea|ocean/i, ['#06192b', '#1c6e8c', '#79ead7', '#e6fbff']],
+        [/огонь|пустын|лава|fire|desert/i, ['#2b0e08', '#c2410c', '#fb923c', '#fde68a']],
+        [/снег|лёд|лед|зим|snow|ice/i, ['#16213a', '#7aa7d9', '#dbeafe', '#ffffff']],
+      ];
+      function drawDemo(text) {
+        const seed = hash(text + style.dataset.style), r = rng(seed);
+        const pal = (PALETTES.find(([re]) => re.test(text)) || [0, [['#140f2e', '#7e64b6', '#79ead7', '#ffc6e0'], ['#1a1030', '#b75d7c', '#ffc66d', '#fff1d6'], ['#0f1a2e', '#3f6a78', '#b79cff', '#f8f7ff']][seed % 3]])[1];
+        const c = document.createElement('canvas'), S = 1024; c.width = c.height = S;
+        c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Демо-сцена: ' + text);
+        const g = c.getContext('2d');
+        const sky = g.createLinearGradient(0, 0, 0, S); sky.addColorStop(0, pal[0]); sky.addColorStop(.62, pal[1]); sky.addColorStop(1, pal[2]);
+        g.fillStyle = sky; g.fillRect(0, 0, S, S);
+        for (let i = 0; i < 260; i++) { g.globalAlpha = r() * .8; g.fillStyle = '#fff'; g.beginPath(); g.arc(r() * S, r() * S * .55, r() * 1.8, 0, 7); g.fill(); }
+        g.globalAlpha = 1;
+        const sx = S * (.2 + r() * .6), sy = S * (.18 + r() * .2), sr = S * (.08 + r() * .08);
+        const glow = g.createRadialGradient(sx, sy, 0, sx, sy, sr * 4); glow.addColorStop(0, pal[3]); glow.addColorStop(.25, pal[3] + '88'); glow.addColorStop(1, 'transparent');
+        g.fillStyle = glow; g.fillRect(0, 0, S, S);
+        g.fillStyle = pal[3]; g.beginPath(); g.arc(sx, sy, sr, 0, 7); g.fill();
+        g.strokeStyle = pal[3] + '66'; g.lineWidth = 2; g.beginPath(); g.ellipse(sx, sy, sr * 2.2, sr * .55, -.3, 0, 7); g.stroke();
+        for (let layer = 0; layer < 4; layer++) {
+          const base = S * (.55 + layer * .11), amp = S * (.12 - layer * .02);
+          g.fillStyle = layer === 3 ? pal[0] : `color-mix(in srgb, ${pal[0]} ${40 + layer * 20}%, ${pal[1]})`;
+          g.beginPath(); g.moveTo(0, S);
+          for (let x = 0; x <= S; x += 16) g.lineTo(x, base - Math.abs(Math.sin(x / (90 + layer * 40) + seed % 50 + layer)) * amp - r() * 8);
+          g.lineTo(S, S); g.closePath(); g.fill();
+        }
+        for (let i = 0; i < 70; i++) { const x = r() * S, y = S * (.8 + r() * .2); g.globalAlpha = .5 + r() * .5; g.fillStyle = [pal[2], pal[3]][i % 2]; g.beginPath(); g.arc(x, y, 2 + r() * 6, 0, 7); g.fill(); }
+        g.globalAlpha = 1;
+        return c;
+      }
+
+      function toggleStageFocus(force) {
+        const next = typeof force === 'boolean' ? force : !canvas.classList.contains('stage-focus');
+        canvas.classList.toggle('stage-focus', next);
+        document.body.style.overflow = next ? 'hidden' : '';
+        if (next) toast('Полноэкранный режим · Esc для выхода');
+      }
+      function showLoading() {
+        const el = document.createElement('div'); el.className = 'canvas-loading';
+        el.innerHTML = '<div><div class="ring" aria-hidden="true"></div><span>Рисуем мир…</span> <span class="elapsed">0 с</span></div>';
+        canvas.append(el); canvas.setAttribute('aria-busy', 'true');
+        const started = Date.now();
+        const timer = setInterval(() => { el.querySelector('.elapsed').textContent = Math.round((Date.now() - started) / 1000) + ' с'; }, 1000);
+        return () => { clearInterval(timer); el.remove(); canvas.setAttribute('aria-busy', 'false'); };
+      }
+
+      function render(text, imageSrc) {
+        lastCreated = {
+          prompt: text,
+          model: model.dataset.model,
+          label: model.dataset.label,
+          style: style.dataset.style,
+          styleLabel: style.textContent,
+          world: activeWorld,
+        };
+        canvas.replaceChildren();
+        let visual;
+        if (imageSrc) { visual = new Image(); visual.alt = text; visual.src = imageSrc; }
+        else visual = drawDemo(text);
+        const meta = document.createElement('div'); meta.className = 'canvas-meta';
+        meta.innerHTML = `<div class="live${imageSrc ? '' : ' demo'}"></div><h3></h3>`;
+        meta.querySelector('.live').textContent = imageSrc ? model.dataset.label + ' · ' + style.textContent : 'Демо-сцена · ' + style.textContent;
+        meta.querySelector('h3').textContent = text;
+        const shortcuts = document.createElement('div'); shortcuts.className = 'canvas-shortcuts';
+        shortcuts.innerHTML = '<span>F · экран</span><span>★ · избранное</span>';
+        if (!imageSrc && activeWorld === 'manga') {
+          const layout = document.createElement('div');
+          layout.className = 'manga-layout';
+          layout.innerHTML = '<div class="manga-panel"></div><div class="manga-panel"></div><div class="manga-panel"></div>';
+          canvas.append(layout);
+        }
+        if (!imageSrc && activeWorld === 'merch') {
+          const layout = document.createElement('div');
+          layout.className = 'merch-layout';
+          layout.innerHTML = '<div class="merch-product"><div class="merch-print">ИИ</div></div>';
+          canvas.append(layout);
+        }
+        const tools = document.createElement('div'); tools.className = 'canvas-tools';
+        const favorite = document.createElement('button'); favorite.type = 'button'; favorite.className = 'icon-btn'; favorite.textContent = '★';
+        favorite.setAttribute('aria-label', 'Добавить в избранное');
+        favorite.onclick = () => { if (lastCreated) saveFavorite(lastCreated); };
+        const focus = document.createElement('button'); focus.type = 'button'; focus.className = 'icon-btn'; focus.textContent = '⛶';
+        focus.setAttribute('aria-label', 'Полноэкранный просмотр');
+        focus.onclick = toggleStageFocus;
+        tools.append(favorite, focus);
+        const dl = document.createElement('button'); dl.type = 'button'; dl.className = 'icon-btn'; dl.textContent = 'Скачать';
+        dl.onclick = () => { const a = document.createElement('a'); a.download = 'ii-bot-world.png'; a.href = imageSrc || visual.toDataURL('image/png'); a.click(); };
+        const copy = document.createElement('button'); copy.type = 'button'; copy.className = 'icon-btn'; copy.textContent = 'Копировать'; copy.setAttribute('aria-label', 'Скопировать описание');
+        copy.onclick = async () => { try { await navigator.clipboard.writeText(text); toast('Описание скопировано'); } catch { toast('Не удалось скопировать'); } };
+        const share = document.createElement('button'); share.type = 'button'; share.className = 'icon-btn'; share.textContent = 'Поделиться'; share.setAttribute('aria-label', 'Поделиться сценой');
+        share.onclick = async () => {
+          const data = { title: 'ИИ БОТ №1', text: text, url: location.href };
+          try {
+            if (navigator.share) await navigator.share(data);
+            else { await navigator.clipboard.writeText(text); toast('Описание скопировано для отправки'); }
+          } catch {}
+        };
+        tools.append(copy, dl, share);
+        canvas.append(visual, shortcuts, meta, tools);
+      }
+
+      function showNotice(html) { notice.innerHTML = html; notice.hidden = !html; }
+
+      async function createScene() {
+        const text = prompt.value.trim();
+        if (text.length < 3) { toast('Сначала опишите свой мир'); prompt.focus(); return; }
+        if (busy) return;
+        busy = true;
+        const btn = $('#create-button'); btn.classList.add('generating'); btn.disabled = true;
+        const stop = showLoading();
+        let image = null;
+        try {
+          if (aiAvailable !== false) {
+            const res = await fetch('/api/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: text, model: model.dataset.model, style: style.dataset.style, mode: activeWorld }) });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && data.image) { image = data.image; setStatus('live'); showNotice(''); }
+            else if (data.code === 'gateway_setup_required') {
+              setStatus('demo');
+              showNotice('ИИ-генерация не активирована: владельцу сайта нужно <a href="https://vercel.com/docs/ai-gateway" target="_blank" rel="noopener">включить AI Gateway на Vercel</a>. Пока показываем демо-сцену.');
+            } else {
+              setStatus('checking');
+              toast(data.error || 'Генерация не удалась — показываем демо-сцену');
+            }
+          }
+        } catch {
+          setStatus('checking');
+          toast('Нет связи с сервером — показываем демо-сцену');
+        }
+        stop();
+        render(text, image);
+        btn.classList.remove('generating'); btn.disabled = false; busy = false;
+        save({ prompt: text, model: model.dataset.model, label: image ? model.dataset.label : 'Демо', style: style.dataset.style, date: new Intl.DateTimeFormat('ru', { dateStyle: 'short', timeStyle: 'short' }).format(new Date()) });
+        toast(image ? 'Изображение готово' : 'Демо-мир создан');
+      }
+
+      models.forEach((m) => m.onclick = () => { selectModel(m); $('#create').scrollIntoView({ behavior: 'smooth' }); });
+      styles.forEach((s) => s.onclick = () => { style = pick(styles, s); });
+      $$('[data-world]').forEach((button) => {
+        button.onclick = () => {
+          $$('[data-world]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+          activeWorld = button.dataset.world;
+          const copy = {
+            world: ['Мастерская мира', 'Опишите мир одним абзацем: кто, где, какой свет и настроение.', 'Создать сцену'],
+            manga: ['Манга студия', 'Опишите героев, действие и эмоции кадра — полученная страница разложится на панели.', 'Создать страницу манги'],
+            merch: ['Мастерская мерча', 'Опишите принт, цвет и предмет: футболка, худи, плакат или сумка.', 'Создать макет мерча'],
+          }[activeWorld];
+          $('#create-title').textContent = copy[0];
+          $('#create').querySelector('.section-heading p').textContent = copy[1];
+          $('#create-button').childNodes[0].nodeValue = copy[2] + ' ';
+          $('#prompt').placeholder = activeWorld === 'manga'
+            ? 'Например: милая лисичка на крыше города, крупный план, сюжетная развилка, четвертая панель с сюрпризом'
+            : activeWorld === 'merch'
+              ? 'Например: чёрная футболка с неоновым драконом, космический розово-синий принт'
+              : 'Например: одинокий космический сад на Луне, биолюминесцентные цветы, туман, розовый рассвет…';
+          $('#create').scrollIntoView({ behavior: 'smooth' });
+        };
+      });
+      prompt.oninput = () => { syncCount(); updateIngredients(); };
+      prompt.onkeydown = (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); createScene(); } };
+      $$('[data-prompt]').forEach((b) => b.onclick = () => { prompt.value = b.dataset.prompt; syncCount(); updateIngredients(); prompt.focus(); });
+      $("#idea-roulette").onclick = () => {
+        const choose = (items) => items[Math.floor(Math.random() * items.length)];
+        prompt.value = `${choose(["Маленький робот", "Уставший космонавт", "Смелая лисичка", "Крошечный дракон", "Одинокий маяк"])} ${choose(["исследует", "охраняет", "находит", "строит", "ждёт"])} ${choose(["заброшенный сад на Луне", "город на спине кита", "библиотеку под океаном", "ночной поезд сквозь облака", "последний цветок на Марсе"])}, ${choose(["мягкий свет рассвета", "неоновый дождь", "золотая пыль в воздухе", "северное сияние", "уютный свет фонарей"])}, ${choose(["кинематографичная сцена", "сказочная атмосфера", "много мелких деталей", "широкий ракурс", "мягкая глубина резкости"])}`;
+        syncCount();
+        updateIngredients();
+        prompt.focus();
+        toast("Идея готова — можно изменить её перед генерацией");
+      };
+      $('#studio-form').onsubmit = (e) => { e.preventDefault(); createScene(); };
+      $$('[data-collection]').forEach((button) => {
+        button.onclick = () => {
+          $$('[data-collection]').forEach((tab) => tab.setAttribute('aria-pressed', String(tab === button)));
+          currentCollection = button.dataset.collection;
+          const showingHistory = currentCollection === 'history';
+          $('#history-list').hidden = !showingHistory;
+          $('#favorite-list').hidden = showingHistory;
+          $('#clear-history').hidden = showingHistory ? getHistory().length === 0 : getFavorites().length === 0;
+          if (!showingHistory) renderFavorites();
+        };
+      });
+      $('#clear-history').onclick = () => {
+        try {
+          if (currentCollection === 'history') localStorage.removeItem(historyKey);
+          else localStorage.removeItem(favoriteKey);
+        } catch {}
+        renderHistory();
+        renderFavorites();
+        updateSessionStats();
+        toast(currentCollection === 'history' ? 'История очищена' : 'Избранное очищено');
+      };
+
+      const cards = $$('.glass-card'), applyTip = $('#apply-tip');
+      cards.forEach((card) => card.onclick = () => { pick(cards, card); tip = card.dataset.add; $('#reply-text').textContent = `${card.dataset.name}: ${card.dataset.reply}`; applyTip.hidden = false; });
+      applyTip.onclick = () => { if (!tip) return; const base = prompt.value.trim(); prompt.value = (base ? base.replace(/[.,;\s]+$/, '') + ', ' : '') + tip; prompt.value = prompt.value.slice(0, 400); syncCount(); updateIngredients(); $('#create').scrollIntoView({ behavior: 'smooth' }); prompt.focus({ preventScroll: true }); toast('Совет добавлен'); };
+
+      const navs = $$('.nav-btn');
+      navs.forEach((b) => b.onclick = () => document.getElementById(b.dataset.target).scrollIntoView({ behavior: 'smooth' }));
+      const observer = new IntersectionObserver((entries) => {
+        for (const en of entries) if (en.isIntersecting) navs.forEach((b) => b.classList.toggle('active', b.dataset.target === en.target.id || (en.target.id === 'history' && b.dataset.target === 'city')));
+      }, { rootMargin: '-45% 0px -50% 0px' });
+      ['top', 'models', 'create', 'city', 'history'].forEach((id) => observer.observe(document.getElementById(id)));
+
+      renderHistory();
+      renderFavorites();
+      setStatus('checking');
+      updateIngredients();
+      $('#favorite-list').hidden = true;
+
+      const challengePrompts = [
+        'Фантастический мир без обычного неба, гигантская плавающая луна и один маленький охранник',
+        'Город будущего в 6 утра, когда все экраны погасли и проснулся только один робот',
+        'Библиотека внутри гигантского дерева, медузообразные книги и мягкий бирюзовый свет',
+        'Одинокий сад на Марсе после дождя, розовые цветы и отражение далёкой Земли',
+        'Подводный поезд в неоновой глубине, пассажир с акварельным зонтиком',
+        'Древняя мастерская роботов на облаках, золотая пыль и закат',
+      ];
+      const daySeed = Math.floor(Date.now() / 86400000) % challengePrompts.length;
+      $('#challenge-text').textContent = challengePrompts[daySeed];
+      $('#accept-challenge').onclick = () => {
+        prompt.value = challengePrompts[daySeed];
+        syncCount();
+        updateIngredients();
+        $('#create').scrollIntoView({ behavior: 'smooth' });
+        prompt.focus({ preventScroll: true });
+        toast('Вызов принят');
+      };
+
+      addEventListener('keydown', (event) => {
+        const typing = /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName);
+        if (event.key === 'Escape' && canvas.classList.contains('stage-focus')) toggleStageFocus(false);
+        if (!typing && event.key.toLowerCase() === 'f') {
+          if ($('#canvas').querySelector('img, canvas')) toggleStageFocus();
+        }
+        if (!typing && event.key === '/') {
+          event.preventEvent?.();
+          event.preventDefault();
+          prompt.focus();
+        }
+      });
+
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      }
+
+      let ambientContext = null;
+      let ambientNodes = null;
+      function setAmbient(enabled) {
+        const button = $('#sound-toggle');
+        button.setAttribute('aria-pressed', String(enabled));
+        button.setAttribute('aria-label', enabled ? 'Выключить фоновую мелодию' : 'Включить фоновую мелодию');
+        try {
+          localStorage.setItem('ii-bot-ambient', enabled ? 'on' : 'off');
+        } catch {}
+        if (!enabled) {
+          if (ambientNodes) ambientNodes.gain.gain.setTargetAtTime(0, ambientContext.currentTime, 0.08);
+          return;
+        }
+        if (!ambientContext) {
+          ambientContext = new (window.AudioContext || window.webkitAudioContext)();
+          const gain = ambientContext.createGain();
+          gain.gain.value = 0.0001;
+          const filter = ambientContext.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.value = 600;
+          const voices = [110, 164.81, 220].map((frequency, index) => {
+            const oscillator = ambientContext.createOscillator();
+            const voiceGain = ambientContext.createGain();
+            oscillator.type = index === 1 ? 'triangle' : 'sine';
+            oscillator.frequency.value = frequency;
+            voiceGain.gain.value = index === 0 ? 0.18 : 0.08;
+            oscillator.connect(voiceGain).connect(filter);
+            oscillator.start();
+            return oscillator;
+          });
+          filter.connect(gain).connect(ambientContext.destination);
+          ambientNodes = { gain, voices };
+        }
+        if (ambientContext.state === 'suspended') ambientContext.resume();
+        ambientNodes.gain.gain.cancelScheduledValues(ambientContext.currentTime);
+        ambientNodes.gain.gain.setTargetAtTime(0.035, ambientContext.currentTime, 0.35);
+      }
+      $('#sound-toggle').onclick = () => setAmbient($('#sound-toggle').getAttribute('aria-pressed') !== 'true');
+      let ambientPreference = 'off';
+      try { ambientPreference = localStorage.getItem('ii-bot-ambient') || 'off'; } catch {}
+      $('#sound-toggle').setAttribute('aria-pressed', String(ambientPreference === 'on'));
+
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reduceMotion && 'IntersectionObserver' in window) {
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        $$('.section-heading,.model,.studio-panel,.canvas-panel,.glass-card,.reply,.history-row').forEach((el, index) => {
+          el.classList.add('scroll-reveal');
+          el.dataset.delay = String(index % 4);
+          revealObserver.observe(el);
+        });
+      }
+
+      const orbital = $('.orbital');
+      if (!reduceMotion && matchMedia('(pointer:fine)').matches && orbital) {
+        let frame = 0;
+        $('.hero').addEventListener('pointermove', (event) => {
+          if (frame) return;
+          frame = requestAnimationFrame(() => {
+            const rect = orbital.getBoundingClientRect();
+            const x = (event.clientX - rect.left) / rect.width - .5;
+            const y = (event.clientY - rect.top) / rect.height - .5;
+            orbital.style.transform = `translate3d(${x * 9}px, ${y * 9}px, 0)`;
+            frame = 0;
+          });
+        });
+        $('.hero').addEventListener('pointerleave', () => { orbital.style.transform = ''; });
+      }
+
+      const stars = $('#stars'), ctx = stars.getContext('2d'); let dots = [];
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function resize() { stars.width = innerWidth * devicePixelRatio; stars.height = innerHeight * devicePixelRatio; dots = Array.from({ length: Math.min(110, Math.floor(innerWidth / 9)) }, () => ({ x: Math.random() * stars.width, y: Math.random() * stars.height, r: Math.random() * 1.3 * devicePixelRatio, a: Math.random() * .5 + .15, dx: (Math.random() - .5) * .08 * devicePixelRatio })); }
+      function draw() { ctx.clearRect(0, 0, stars.width, stars.height); for (const d of dots) { d.x = (d.x + d.dx + stars.width) % stars.width; ctx.globalAlpha = d.a; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 7); ctx.fill(); } if (!still) requestAnimationFrame(draw); }
+      addEventListener('resize', resize); resize(); draw();
+    })();
+  </script>
+</body>
+</html>

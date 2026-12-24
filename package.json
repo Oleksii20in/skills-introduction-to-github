@@ -1,0 +1,15 @@
+{
+  "name": "ii-bot-creative-universe",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env.development.local dev-server.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@vercel/analytics": "^2.0.1",
+    "ai": "^7.1.15"
+  }
+}

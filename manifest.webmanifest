@@ -1,0 +1,18 @@
+{
+  "name": "ИИ БОТ №1",
+  "short_name": "ИИ БОТ №1",
+  "description": "Творческая вселенная для визуальных идей",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#090a12",
+  "theme_color": "#090a12",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
