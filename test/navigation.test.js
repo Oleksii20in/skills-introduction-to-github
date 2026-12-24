@@ -21,7 +21,8 @@ test("navigation opens one view, follows anchors and restores history", async ()
   const buttons = ["top", "create", "compare"].map(button);
   const menu = {
     classList: { toggle() {} }, open: false,
-    querySelector: () => buttons[2].classList.active ? buttons[2] : null,
+    contains: () => false,
+    querySelector: (selector) => selector === "summary" ? heading : (buttons[2].classList.active ? buttons[2] : null),
   };
   const location = { hash: "#compare" };
   globalThis.location = location;
@@ -57,6 +58,12 @@ test("navigation opens one view, follows anchors and restores history", async ()
     assert.equal(openView("missing"), false);
     assert.equal(views[2].hidden, false);
     assert.equal(typeof handlers.click, "function");
+    menu.open = true;
+    handlers.click({ target: { closest: () => null } });
+    assert.equal(menu.open, false);
+    menu.open = true;
+    handlers.keydown({ key: "Escape" });
+    assert.equal(menu.open, false);
   } finally {
     delete globalThis.location;
     delete globalThis.history;

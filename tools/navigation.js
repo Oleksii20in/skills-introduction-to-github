@@ -47,12 +47,20 @@ export function initNavigation() {
     button.addEventListener("click", () => openView(button.dataset.target, { focus: true }));
   }
   document.addEventListener("click", (event) => {
+    if (menu?.open && !menu.contains(event.target)) menu.open = false;
     const anchor = event.target.closest("a[href^='#']");
     if (!anchor || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || anchor.target || anchor.hasAttribute("download")) return;
     const target = anchor.getAttribute("href").slice(1);
     if (resolveView(target)) {
       event.preventDefault();
       openView(target, { focus: true });
+    }
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && menu?.open) {
+      const inside = menu.contains(document.activeElement);
+      menu.open = false;
+      if (inside) menu.querySelector("summary")?.focus();
     }
   });
   window.addEventListener("hashchange", () => openView(location.hash.slice(1) || "top", { updateHistory: false, focus: true }));
