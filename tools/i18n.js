@@ -2,7 +2,7 @@ let language = "ru";
 export function message(ru, en) { return language === "en" ? en : ru; }
 
 const translations = new Map(Object.entries({
-  "Проверка ядра…": "Checking engine…", "Студия готова": "Studio ready", "ИИ-ядро онлайн": "AI engine online", "Демо-режим": "Demo mode",
+  "Проверка ядра…": "Checking engine…", "Студия готова": "Studio ready", "ИИ-ядро онлайн": "AI engine online", "Ошибка генерации": "Generation failed",
   "Миров": "Worlds", "Избранное": "Favorites", "Лучший стиль": "Top style", "Кино": "Cinema",
   "Создай": "Create", "свой мир": "your world", "Опишите сцену словами — шесть лучших моделей генерации превратят её в изображение за несколько секунд.": "Describe a scene and six image models can bring it to life in seconds.",
   "Войти в мастерскую": "Enter studio", "Выбрать модель": "Choose a model", "Визуальные идеи": "Visual ideas", "Сторителлинг": "Storytelling", "Генеративные миры": "Generative worlds", "Креативный движок": "Creative engine",

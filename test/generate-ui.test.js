@@ -1,0 +1,81 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import vm from "node:vm";
+
+const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+const start = html.indexOf("      async function createScene() {");
+const end = html.indexOf("\n      models.forEach", start);
+assert.ok(start >= 0 && end > start);
+const createScene = html.slice(start, end);
+
+function setup(fetch) {
+  const calls = { render: [], save: [], notice: [], status: [], toast: [], stopped: 0 };
+  const button = { classList: { add() {}, remove() {} }, disabled: false };
+  const context = vm.createContext({
+    fetch, Intl,
+    prompt: { value: "A colorful garden", focus() {} },
+    model: { dataset: { model: "flux", label: "FLUX 3.1" } },
+    style: { dataset: { style: "photo" }, textContent: "Фото" },
+    activeWorld: "world", busy: false,
+    $: () => button,
+    showLoading: () => () => { calls.stopped++; },
+    showNotice: (text) => calls.notice.push(text),
+    setStatus: (state) => calls.status.push(state),
+    toast: (text) => calls.toast.push(text),
+    render: (...args) => calls.render.push(args),
+    save: (item) => calls.save.push(item),
+  });
+  vm.runInContext(`${createScene}\nthis.createScene = createScene;`, context);
+  return { context, button, calls };
+}
+
+test("gateway errors do not create a demo or block a later retry", async () => {
+  let requests = 0;
+  const { context, button, calls } = setup(async () => {
+    requests++;
+    return requests === 1
+      ? { ok: false, json: async () => ({ code: "gateway_setup_required", error: "Check gateway" }) }
+      : { ok: true, json: async () => ({ image: "data:image/png;base64,abc" }) };
+  });
+  await context.createScene();
+  assert.equal(calls.notice.at(-1), "Check gateway");
+  assert.equal(calls.status.at(-1), "error");
+  assert.equal(calls.render.length, 0);
+  assert.equal(calls.save.length, 0);
+  assert.equal(button.disabled, false);
+
+  await context.createScene();
+  assert.equal(requests, 2);
+  assert.equal(calls.status.at(-1), "live");
+  assert.equal(calls.render[0][1], "data:image/png;base64,abc");
+  assert.equal(calls.save[0].model, "flux");
+  assert.equal(calls.stopped, 2);
+});
+
+test("network failure displays an error without adding a result", async () => {
+  const { context, button, calls } = setup(async () => { throw new Error("offline"); });
+  await context.createScene();
+  assert.match(calls.notice.at(-1), /сервером/);
+  assert.equal(calls.render.length, 0);
+  assert.equal(calls.save.length, 0);
+  assert.equal(button.disabled, false);
+  assert.equal(context.busy, false);
+});
+
+test("the result keeps the model and style selected when the request started", async () => {
+  let respond;
+  const { context, calls } = setup(() => new Promise((resolve) => { respond = resolve; }));
+  const originalModel = context.model;
+  const originalStyle = context.style;
+  const pending = context.createScene();
+  context.model = { dataset: { model: "gpt-image", label: "GPT Image 2" } };
+  context.style = { dataset: { style: "anime" }, textContent: "Аниме" };
+  context.activeWorld = "manga";
+  respond({ ok: true, json: async () => ({ image: "data:image/png;base64,abc" }) });
+  await pending;
+  assert.equal(calls.render[0][2], originalModel);
+  assert.equal(calls.render[0][3], originalStyle);
+  assert.equal(calls.render[0][4], "world");
+  assert.equal(calls.save[0].model, "flux");
+});

@@ -40,7 +40,7 @@
     .status-chip{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:99px;background:rgba(255,255,255,.025);color:#b6b6c5;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
     .status-chip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--muted)}
     .status-chip[data-state="live"]::before{background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
-    .status-chip[data-state="demo"]::before{background:#ffc66d;box-shadow:0 0 10px #ffc66d}
+    .status-chip[data-state="error"]::before{background:#ffc66d;box-shadow:0 0 10px #ffc66d}
     .top-actions{display:flex;align-items:center;gap:8px}
     .sound-button{width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:rgba(255,255,255,.035);display:grid;place-items:center;font-size:14px}
     .sound-button[aria-pressed="true"]{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 18px rgba(121,234,215,.12)}
@@ -298,7 +298,7 @@
           <div class="canvas" id="canvas" aria-live="polite" aria-busy="false">
             <div class="canvas-empty"><div><div class="ring" aria-hidden="true"></div>Здесь появится<br>ваш новый мир</div></div>
           </div>
-          <p class="notice" id="notice" hidden></p>
+          <p class="notice" id="notice" role="status" hidden></p>
         </div>
       </div>
     </section>
@@ -375,13 +375,12 @@
       const favoriteKey = 'ii-bot-favorites-v1';
       const models = $$('.model'), styles = $$('#styles .chip');
       const prompt = $('#prompt'), canvas = $('#canvas'), count = $('#count'), notice = $('#notice'), status = $('#status');
-      let model = models[0], style = styles[0], busy = false, aiAvailable = null, lastCreated = null, currentCollection = 'history', activeWorld = 'world';
+      let model = models[0], style = styles[0], busy = false, lastCreated = null, currentCollection = 'history', activeWorld = 'world';
 
       function toast(text) { const el = $('#toast'); el.textContent = text; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2800); }
       function setStatus(state) {
-        aiAvailable = state === 'live' ? true : state === 'demo' ? false : null;
         status.dataset.state = state;
-        status.textContent = state === 'live' ? 'ИИ-ядро онлайн' : state === 'demo' ? 'Демо-режим' : 'Студия готова';
+        status.textContent = state === 'live' ? 'ИИ-ядро онлайн' : state === 'error' ? 'Ошибка генерации' : 'Студия готова';
       }
       function pick(list, el) { list.forEach((b) => b.setAttribute('aria-pressed', String(b === el))); return el; }
       const paletteKey = 'ii-bot-color-mood-v1';
@@ -562,14 +561,14 @@
         return () => { clearInterval(timer); el.remove(); canvas.setAttribute('aria-busy', 'false'); };
       }
 
-      function render(text, imageSrc) {
+      function render(text, imageSrc, selectedModel = model, selectedStyle = style, selectedWorld = activeWorld) {
         lastCreated = {
           prompt: text,
-          model: model.dataset.model,
-          label: model.dataset.label,
-          style: style.dataset.style,
-          styleLabel: style.textContent,
-          world: activeWorld,
+          model: selectedModel.dataset.model,
+          label: selectedModel.dataset.label,
+          style: selectedStyle.dataset.style,
+          styleLabel: selectedStyle.textContent,
+          world: selectedWorld,
         };
         canvas.replaceChildren();
         let visual;
@@ -577,17 +576,17 @@
         else visual = drawDemo(text);
         const meta = document.createElement('div'); meta.className = 'canvas-meta';
         meta.innerHTML = `<div class="live${imageSrc ? '' : ' demo'}"></div><h3></h3>`;
-        meta.querySelector('.live').textContent = imageSrc ? model.dataset.label + ' · ' + style.textContent : 'Демо-сцена · ' + style.textContent;
+        meta.querySelector('.live').textContent = imageSrc ? selectedModel.dataset.label + ' · ' + selectedStyle.textContent : 'Демо-сцена · ' + selectedStyle.textContent;
         meta.querySelector('h3').textContent = text;
         const shortcuts = document.createElement('div'); shortcuts.className = 'canvas-shortcuts';
         shortcuts.innerHTML = '<span>F · экран</span><span>★ · избранное</span>';
-        if (!imageSrc && activeWorld === 'manga') {
+        if (!imageSrc && selectedWorld === 'manga') {
           const layout = document.createElement('div');
           layout.className = 'manga-layout';
           layout.innerHTML = '<div class="manga-panel"></div><div class="manga-panel"></div><div class="manga-panel"></div>';
           canvas.append(layout);
         }
-        if (!imageSrc && activeWorld === 'merch') {
+        if (!imageSrc && selectedWorld === 'merch') {
           const layout = document.createElement('div');
           layout.className = 'merch-layout';
           layout.innerHTML = '<div class="merch-product"><div class="merch-print">ИИ</div></div>';
@@ -617,7 +616,7 @@
         canvas.append(visual, shortcuts, meta, tools);
       }
 
-      function showNotice(html) { notice.innerHTML = html; notice.hidden = !html; }
+      function showNotice(text) { notice.textContent = text; notice.hidden = !text; }
 
       async function createScene() {
         const text = prompt.value.trim();
@@ -626,29 +625,33 @@
         busy = true;
         const btn = $('#create-button'); btn.classList.add('generating'); btn.disabled = true;
         const stop = showLoading();
-        let image = null;
+        const selectedModel = model, selectedStyle = style, selectedWorld = activeWorld;
+        showNotice('');
         try {
-          if (aiAvailable !== false) {
-            const res = await fetch('/api/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: text, model: model.dataset.model, style: style.dataset.style, mode: activeWorld }) });
-            const data = await res.json().catch(() => ({}));
-            if (res.ok && data.image) { image = data.image; setStatus('live'); showNotice(''); }
-            else if (data.code === 'gateway_setup_required') {
-              setStatus('demo');
-              showNotice('ИИ-генерация не активирована: владельцу сайта нужно <a href="https://vercel.com/docs/ai-gateway" target="_blank" rel="noopener">включить AI Gateway на Vercel</a>. Пока показываем демо-сцену.');
-            } else {
-              setStatus('checking');
-              toast(data.error || 'Генерация не удалась — показываем демо-сцену');
-            }
+          let res;
+          try {
+            res = await fetch('/api/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: text, model: selectedModel.dataset.model, style: selectedStyle.dataset.style, mode: selectedWorld }) });
+          } catch {
+            setStatus('error');
+            showNotice('Не удалось связаться с сервером. Проверьте соединение и попробуйте ещё раз.');
+            toast('Не удалось создать изображение');
+            return;
           }
-        } catch {
-          setStatus('checking');
-          toast('Нет связи с сервером — показываем демо-сцену');
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.image) {
+            setStatus('error');
+            showNotice(data.error || 'Генерация не удалась. Попробуйте ещё раз или выберите другую модель.');
+            toast('Не удалось создать изображение');
+            return;
+          }
+          setStatus('live');
+          render(text, data.image, selectedModel, selectedStyle, selectedWorld);
+          save({ prompt: text, model: selectedModel.dataset.model, label: selectedModel.dataset.label, style: selectedStyle.dataset.style, date: new Intl.DateTimeFormat('ru', { dateStyle: 'short', timeStyle: 'short' }).format(new Date()) });
+          toast('Изображение готово');
+        } finally {
+          stop();
+          btn.classList.remove('generating'); btn.disabled = false; busy = false;
         }
-        stop();
-        render(text, image);
-        btn.classList.remove('generating'); btn.disabled = false; busy = false;
-        save({ prompt: text, model: model.dataset.model, label: image ? model.dataset.label : 'Демо', style: style.dataset.style, date: new Intl.DateTimeFormat('ru', { dateStyle: 'short', timeStyle: 'short' }).format(new Date()) });
-        toast(image ? 'Изображение готово' : 'Демо-мир создан');
       }
 
       models.forEach((m) => m.onclick = () => { selectModel(m); $('#create').scrollIntoView({ behavior: 'smooth' }); });

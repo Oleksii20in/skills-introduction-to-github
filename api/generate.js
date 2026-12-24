@@ -65,7 +65,7 @@ export async function POST(request) {
     console.error("[generate] failed:", message);
     if (/credit card|customer_verification|unauthori[sz]ed|authentication/i.test(message)) {
       return json({
-        error: "ИИ-генерация ещё не активирована: добавьте карту в настройках AI Gateway на Vercel.",
+        error: "AI Gateway отклонил запрос. Владельцу сайта следует проверить настройки доступа и оплаты в Vercel.",
         code: "gateway_setup_required",
       }, 503);
     }
