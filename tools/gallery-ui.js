@@ -49,6 +49,11 @@ async function refresh() {
       share.className = "button alt small";
       share.textContent = message("Поделиться", "Share");
       share.addEventListener("click", () => document.dispatchEvent(new CustomEvent("workshop:share-image", { detail: item })));
+      const build = document.createElement("button");
+      build.type = "button";
+      build.className = "button alt small";
+      build.textContent = message("В конструктор", "Add to builder");
+      build.addEventListener("click", () => document.dispatchEvent(new CustomEvent("workshop:composer-add", { detail: item })));
       const remove = document.createElement("button");
       remove.type = "button";
       remove.className = "button alt small";
@@ -64,7 +69,7 @@ async function refresh() {
         }
       });
       if (!item.uploaded) actions.append(open);
-      actions.append(share, remove);
+      actions.append(build, share, remove);
       const purpose = document.createElement("select");
       purpose.setAttribute("aria-label", message("Как использовать изображение", "How to use the image"));
       for (const [value, ru, en] of [["edit", "Редактировать", "Edit"], ["character", "Создать сцену с персонажем", "Create a character scene"], ["merch", "Примерить на мерч", "Create a merch mockup"]]) {
@@ -108,6 +113,7 @@ document.addEventListener("workshop:created", async (event) => {
   }
 });
 more.addEventListener("click", () => { limit += 8; refresh(); });
+document.addEventListener("workshop:gallery-refresh", refresh);
 document.addEventListener("languagechange:app", refresh);
 
 const upload = document.querySelector("#gallery-upload");

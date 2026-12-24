@@ -204,6 +204,15 @@
     .share-panel{display:grid;grid-template-columns:minmax(0,320px) 1fr;gap:24px;padding:24px;border:1px solid var(--line);border-radius:26px;background:linear-gradient(125deg,rgba(183,156,255,.14),rgba(121,234,215,.04)),var(--glass)}
     .share-panel .art-frame{border-radius:16px;align-self:start}.share-panel p{color:var(--muted);overflow-wrap:anywhere}.share-panel .tool-actions{margin-top:16px}
     @media(max-width:620px){.share-panel{grid-template-columns:1fr;padding:16px}}
+    .composer{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;padding:20px;border:1px solid var(--line);border-radius:26px;background:linear-gradient(145deg,rgba(183,156,255,.13),transparent 55%),var(--glass)}
+    .composer-stage{position:relative;align-self:start;overflow:hidden;border:1px solid var(--line);border-radius:18px;background-color:#252233;background-image:conic-gradient(#302d40 25%,transparent 0 50%,#302d40 0 75%,transparent 0);background-size:24px 24px}
+    .composer-stage canvas{display:block;width:100%;height:auto;touch-action:none;cursor:grab}.composer-stage canvas:active{cursor:grabbing}.composer-stage canvas:focus-visible{outline:3px solid var(--cyan);outline-offset:-3px}
+    .composer-controls{min-width:0;display:grid;align-content:start;gap:12px}.composer-controls h3,.composer-controls p{margin:0}.composer-controls p,.composer-controls small{color:var(--muted);font-size:12px}
+    .composer-controls input[type=file]{max-width:100%;font:inherit;font-size:12px}.composer-controls label{display:grid;gap:5px;font-size:12px;font-weight:700}
+    .composer-controls input[type=range]{width:100%;accent-color:var(--violet)}.composer-buttons{display:flex;gap:6px;flex-wrap:wrap}
+    .composer-layers{display:grid;gap:6px;max-height:180px;overflow:auto}.composer-layer{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.04)}
+    .composer-layer[aria-pressed=true]{border-color:var(--cyan);background:rgba(121,234,215,.12)}.composer-controls fieldset{margin:0;padding:12px;border:1px solid var(--line);border-radius:14px}.composer-controls legend{font-size:12px;font-weight:700}
+    @media(max-width:750px){.composer{grid-template-columns:1fr;padding:14px}}
     .gallery-caption{padding:14px;display:grid;gap:8px}.gallery-caption strong{overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.gallery-caption small,.gallery-empty{color:var(--muted)}
     .gallery-caption .card-actions{display:flex;gap:7px;flex-wrap:wrap}
     .gallery-caption select,.reference-panel select{width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;background:#11111e;color:var(--ink);font:inherit}
@@ -399,6 +408,61 @@
       </div>
     </section>
 
+    <section class="section shell" id="composer" aria-labelledby="composer-title">
+      <div class="section-heading"><h2 id="composer-title">Конструктор 2D</h2><p>Соберите новую работу из изображений и фигур, как из деталей.</p></div>
+      <div class="composer">
+        <div class="composer-stage">
+          <canvas id="composer-canvas" width="1024" height="1024" tabindex="0" aria-label="Холст конструктора. Перетаскивайте выбранную деталь или используйте стрелки клавиатуры."></canvas>
+          <span class="op-mark" id="composer-mark" aria-hidden="true" hidden>O.p</span>
+        </div>
+        <div class="composer-controls">
+          <h3>Библиотека деталей</h3>
+          <p>Добавьте изображение с устройства или выберите «В конструктор» в галерее. Прозрачный PNG поможет соединять детали без фона.</p>
+          <label for="composer-upload">Добавить изображения</label>
+          <input id="composer-upload" type="file" accept="image/png,image/jpeg,image/webp" multiple>
+          <label for="composer-color">Цвет фигуры</label>
+          <input id="composer-color" type="color" value="#b79cff">
+          <div class="composer-buttons">
+            <button class="button alt small" type="button" data-shape="circle">Круг</button>
+            <button class="button alt small" type="button" data-shape="square">Квадрат</button>
+            <button class="button alt small" type="button" data-shape="star">Звезда</button>
+          </div>
+          <h3>Слои</h3>
+          <p>Выберите слой в списке или на холсте. Верхний слой показан первым.</p>
+          <div class="composer-layers" id="composer-layers" aria-label="Слои"></div>
+          <fieldset id="composer-edit" disabled>
+            <legend>Выбранная деталь</legend>
+            <label>Размер <input id="composer-scale" type="range" min="10" max="300" step="1" value="100"></label>
+            <label>Поворот <input id="composer-rotation" type="range" min="-180" max="180" step="1" value="0"></label>
+            <div class="composer-buttons">
+              <button class="button alt small" id="composer-up" type="button">Выше</button>
+              <button class="button alt small" id="composer-down" type="button">Ниже</button>
+              <button class="button alt small" id="composer-duplicate" type="button">Дублировать</button>
+              <button class="button alt small" id="composer-remove" type="button">Удалить</button>
+            </div>
+            <div class="composer-buttons">
+              <button class="button alt small" type="button" data-move="up" aria-label="Передвинуть вверх">↑</button>
+              <button class="button alt small" type="button" data-move="left" aria-label="Передвинуть влево">←</button>
+              <button class="button alt small" type="button" data-move="right" aria-label="Передвинуть вправо">→</button>
+              <button class="button alt small" type="button" data-move="down" aria-label="Передвинуть вниз">↓</button>
+            </div>
+          </fieldset>
+          <div class="composer-buttons">
+            <button class="button alt small" id="composer-save-project" type="button">Сохранить проект</button>
+            <button class="button alt small" id="composer-load-project" type="button">Открыть проект</button>
+            <button class="button alt small" id="composer-clear" type="button">Новый проект</button>
+          </div>
+          <div class="composer-buttons">
+            <button class="button small" id="composer-save-image" type="button">В галерею</button>
+            <button class="button alt small" id="composer-download" type="button">Скачать</button>
+            <button class="button alt small" id="composer-share" type="button">Поделиться</button>
+          </div>
+          <p>Сохранение проекта заменяет предыдущий сохранённый проект; автосохранения нет. Проект и изображения остаются в этом браузере. Скачивание и отправка создают PNG с логотипом O.p.</p>
+          <p id="composer-status" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
     <section class="section shell" id="share" aria-labelledby="share-title">
       <div class="section-heading"><h2 id="share-title">Поделиться</h2><p>Отправьте работу с логотипом O.p или скачайте её.</p></div>
       <p id="share-empty">Выберите «Поделиться» на работе в студии или галерее.</p>
@@ -482,6 +546,7 @@
     <button class="nav-btn active" type="button" data-target="top">Главная</button>
     <button class="nav-btn" type="button" data-target="models">Muse</button>
     <button class="nav-btn" type="button" data-target="create">Создать</button>
+    <button class="nav-btn" type="button" data-target="composer">Конструктор</button>
     <button class="nav-btn" type="button" data-target="share">Поделиться</button>
     <button class="nav-btn" type="button" data-target="tools">Инструменты</button>
     <button class="nav-btn" type="button" data-target="history">Коллекция</button>
@@ -933,7 +998,7 @@
       const observer = new IntersectionObserver((entries) => {
         for (const en of entries) if (en.isIntersecting) navs.forEach((b) => b.classList.toggle('active', b.dataset.target === en.target.id));
       }, { rootMargin: '-45% 0px -50% 0px' });
-      ['top', 'models', 'create', 'share', 'tools', 'history'].forEach((id) => observer.observe(document.getElementById(id)));
+      ['top', 'models', 'create', 'composer', 'share', 'tools', 'history'].forEach((id) => observer.observe(document.getElementById(id)));
 
       renderHistory();
       renderFavorites();
@@ -1068,5 +1133,6 @@
   <script type="module" src="/tools/compare-ui.js"></script>
   <script type="module" src="/tools/music-ui.js"></script>
   <script type="module" src="/tools/share-ui.js"></script>
+  <script type="module" src="/tools/composer-ui.js"></script>
 </body>
 </html>
