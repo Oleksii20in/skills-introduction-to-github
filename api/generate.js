@@ -22,10 +22,15 @@ const STYLE_HINTS = {
 };
 
 const MODES = {
-  world: { aspectRatio: "1:1", suffix: "single finished world artwork" },
-  manga: { aspectRatio: "3:4", suffix: "single manga page, 4 expressive panels, clear reading order, bold ink, manga screen tones, no text" },
-  merch: { aspectRatio: "1:1", suffix: "clean merchandise mockup, centered isolated product, subtle studio background, print-ready vector-like artwork" },
+  world: { aspectRatio: "1:1", size: "1024x1024", suffix: "single finished world artwork" },
+  manga: { aspectRatio: "3:4", size: "1024x1365", suffix: "single manga page, 4 expressive panels, clear reading order, bold ink, manga screen tones, no text" },
+  merch: { aspectRatio: "1:1", size: "1024x1024", suffix: "clean merchandise mockup, centered isolated product, subtle studio background, print-ready vector-like artwork" },
 };
+
+export function imageDimensions(model, mode) {
+  const { aspectRatio, size } = MODES[mode];
+  return model === "recraft" ? { size } : { aspectRatio };
+}
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -57,7 +62,7 @@ export async function POST(request) {
     const { image } = await generateImage({
       model: MODELS[modelKey],
       prompt: `${prompt}. ${modeConfig.suffix}. ${panelCount}. Style: ${STYLE_HINTS[style]}. Original artwork, rich detail, no text or watermarks.`,
-      aspectRatio: modeConfig.aspectRatio,
+      ...imageDimensions(modelKey, mode),
     });
     return json({ image: `data:${image.mediaType || "image/png"};base64,${image.base64}`, model: MODELS[modelKey] });
   } catch (error) {
