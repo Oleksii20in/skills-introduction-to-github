@@ -8,6 +8,10 @@ const start = html.indexOf("      async function createScene() {");
 const end = html.indexOf("\n      models.forEach", start);
 assert.ok(start >= 0 && end > start);
 const createScene = html.slice(start, end);
+const restoreStart = html.indexOf("      function restoreScene(item) {");
+const restoreEnd = html.indexOf("\n      function renderFavorites()", restoreStart);
+assert.ok(restoreStart >= 0 && restoreEnd > restoreStart);
+const restoreScene = html.slice(restoreStart, restoreEnd);
 
 function setup(fetch) {
   const calls = { render: [], save: [], notice: [], status: [], toast: [], stopped: 0 };
@@ -78,4 +82,22 @@ test("the result keeps the model and style selected when the request started", a
   assert.equal(calls.render[0][3], originalStyle);
   assert.equal(calls.render[0][4], "world");
   assert.equal(calls.save[0].model, "flux");
+  assert.equal(calls.save[0].world, "world");
+});
+
+test("repeating a saved scene restores its workshop while older entries still work", () => {
+  const manga = { dataset: { world: "manga" }, click() { this.clicked = true; } };
+  const create = { scrollIntoView() { this.scrolled = true; } };
+  const context = vm.createContext({
+    prompt: {}, models: [{ dataset: { model: "flux" } }],
+    styles: [{ dataset: { style: "photo" } }], style: null,
+    $$: () => [manga], $: () => create,
+    pick: (_list, item) => item, selectModel() {}, syncCount() {}, updateIngredients() {},
+  });
+  vm.runInContext(`${restoreScene}\nthis.restoreScene = restoreScene;`, context);
+  context.restoreScene({ prompt: "Manga", model: "flux", style: "photo", world: "manga" });
+  assert.equal(manga.clicked, true);
+  assert.equal(context.prompt.value, "Manga");
+  context.restoreScene({ prompt: "Old entry", model: "flux", style: "photo" });
+  assert.equal(create.scrolled, true);
 });

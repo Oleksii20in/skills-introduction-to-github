@@ -1,4 +1,4 @@
-const CACHE = 'ii-bot-v6';
+const CACHE = 'ii-bot-v7';
 const SHELL = ['/', '/manifest.webmanifest', '/icon.svg', '/tools/core.js', '/tools/ui.js', '/tools/i18n.js'];
 
 self.addEventListener('install', (event) => {
