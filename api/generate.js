@@ -39,6 +39,22 @@ function json(data, status = 200) {
   });
 }
 
+export function gatewayErrorResponse(message) {
+  if (/free tier users do not have access to this model/i.test(message)) {
+    return json({
+      error: "Эта модель требует купленных кредитов AI Gateway. Владельцу сайта нужно пополнить баланс Vercel или выбрать другую модель.",
+      code: "gateway_credits_required",
+    }, 503);
+  }
+  if (/credit card|customer_verification|unauthori[sz]ed|authentication/i.test(message)) {
+    return json({
+      error: "AI Gateway отклонил запрос. Владельцу сайта следует проверить настройки доступа и оплаты в Vercel.",
+      code: "gateway_setup_required",
+    }, 503);
+  }
+  return json({ error: "Модель сейчас недоступна. Попробуйте другую или повторите позже." }, 502);
+}
+
 export async function POST(request) {
   let body;
   try {
@@ -68,13 +84,7 @@ export async function POST(request) {
   } catch (error) {
     const message = String(error?.message || error);
     console.error("[generate] failed:", message);
-    if (/credit card|customer_verification|unauthori[sz]ed|authentication/i.test(message)) {
-      return json({
-        error: "AI Gateway отклонил запрос. Владельцу сайта следует проверить настройки доступа и оплаты в Vercel.",
-        code: "gateway_setup_required",
-      }, 503);
-    }
-    return json({ error: "Модель сейчас недоступна. Попробуйте другую или повторите позже." }, 502);
+    return gatewayErrorResponse(message);
   }
 }
 
