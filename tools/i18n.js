@@ -93,6 +93,8 @@ const translations = new Map(Object.entries({
   "Студия": "Studio", "Работ": "Creations", "ТВОЙ ТВОРЧЕСКИЙ ПОМОЩНИК": "YOUR CREATIVE COMPANION",
   "Твоя творческая помощница": "Your creative companion",
   "Идеи и палитры": "Ideas and palettes",
+  "🎲 Творческая рулетка": "🎲 Creative roulette", "Крутить": "Spin",
+  "Использовать идею ↗": "Use this idea ↗",
   "Место для твоей идеи": "A space for your idea",
   "Опиши её — и O.p Muse создаст изображение.": "Describe it and O.p Muse will create an image.",
   "Музыка": "Music", "Открыть музыку": "Open music", "Поиск музыки SoundCloud": "Search SoundCloud music",

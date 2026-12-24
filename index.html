@@ -121,14 +121,16 @@
     .inspiration{border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.025)}
     .inspiration summary{padding:11px 14px;cursor:pointer;color:#d9d3e8;font-size:12px;font-weight:700}
     .inspiration-body{padding:0 14px 14px}.inspiration-body .chips{margin-top:0}
+    .roulette{padding:12px 14px;border:1px solid rgba(225,180,255,.22);border-radius:16px;background:linear-gradient(115deg,rgba(225,180,255,.1),rgba(121,234,215,.04))}
+    .roulette-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.roulette-top strong{font-size:12px}
+    .roulette button{border:0;background:transparent;color:var(--cyan);font-size:12px;font-weight:800}.roulette button:hover{color:var(--ink)}
+    .roulette-result{padding-top:10px}.roulette-result p{margin:0 0 7px;color:#ded9e9;font-size:12px}.roulette-result small{display:block;color:var(--muted);margin-bottom:8px}
     .field-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.field-head label,.field-label{font-size:12px;font-weight:800}.counter{color:#8a8a9c;font-size:11px}
     textarea{width:100%;height:150px;resize:none;padding:16px;border:1px solid var(--line);border-radius:18px;background:rgba(7,8,16,.66);color:var(--ink);line-height:1.6}textarea::placeholder{color:#6f6f84}
     .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
     .chip{border:1px solid var(--line);border-radius:99px;padding:8px 12px;background:rgba(255,255,255,.035);color:#c4c3d2;font-size:12px;font-weight:600}
     .chip:hover{border-color:rgba(183,156,255,.5);color:var(--ink)}
     .chip[aria-pressed="true"]{border-color:var(--violet);background:rgba(183,156,255,.16);color:var(--ink)}
-    .idea-tools{margin-top:10px}.idea-tools button{padding:0;border:0;background:transparent;color:var(--cyan);font-size:12px;font-weight:800}
-    .idea-tools button:hover{color:var(--ink)}
     .scroll-reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
     .scroll-reveal.is-visible{opacity:1;transform:translateY(0)}
     .scroll-reveal[data-delay="1"]{transition-delay:.08s}.scroll-reveal[data-delay="2"]{transition-delay:.16s}.scroll-reveal[data-delay="3"]{transition-delay:.24s}
@@ -306,6 +308,14 @@
             <div class="field-head"><label for="prompt">Ваше описание</label><span class="counter"><span id="count">0</span> / 400</span></div>
             <textarea id="prompt" maxlength="400" required placeholder="Например: одинокий космический сад на Луне, биолюминесцентные цветы, туман, розовый рассвет…"></textarea>
           </div>
+          <div class="roulette">
+            <div class="roulette-top"><strong>🎲 Творческая рулетка</strong><button type="button" id="idea-roulette">Крутить</button></div>
+            <div class="roulette-result" id="roulette-result" hidden>
+              <p id="roulette-preview" data-i18n-skip></p>
+              <small id="roulette-style" data-i18n-skip></small>
+              <button type="button" id="roulette-apply">Использовать идею ↗</button>
+            </div>
+          </div>
           <details class="inspiration">
             <summary>Идеи и палитры</summary>
             <div class="inspiration-body">
@@ -315,7 +325,6 @@
                 <button class="chip" type="button" data-prompt="Древний лес, маленький робот-садовник и золотые лучи света сквозь туман">Робот в лесу</button>
                 <button class="chip" type="button" data-prompt="Подводная библиотека, книги-медузы и мягкий бирюзовый свет">Подводная библиотека</button>
               </div>
-              <div class="idea-tools"><button type="button" id="idea-roulette">🎲 Подбросить идею</button></div>
               <div class="scene-palettes" role="group" aria-label="Добавить палитру к описанию">
                 <span class="field-label">Добавить цвет к идее</span>
                 <button class="chip palette-chip" type="button" data-scene-palette="палитра: лавандовый, розовый и жемчужный" style="--swatch:linear-gradient(135deg,#b79cff,#ff9ac9)">Сон</button>
@@ -814,16 +823,37 @@
         prompt.focus();
         toast('Палитра добавлена в описание');
       }));
-      $("#idea-roulette").onclick = () => {
-        const choose = (items) => items[Math.floor(Math.random() * items.length)];
-        const ideas = message(
-          [["Маленький робот", "Уставший космонавт", "Смелая лисичка", "Крошечный дракон", "Одинокий маяк"], ["исследует", "охраняет", "находит", "строит", "ждёт"], ["заброшенный сад на Луне", "город на спине кита", "библиотеку под океаном", "ночной поезд сквозь облака", "последний цветок на Марсе"], ["мягкий свет рассвета", "неоновый дождь", "золотая пыль в воздухе", "северное сияние", "уютный свет фонарей"], ["кинематографичная сцена", "сказочная атмосфера", "много мелких деталей", "широкий ракурс", "мягкая глубина резкости"]],
-          [["A little robot", "A tired astronaut", "A brave fox", "A tiny dragon", "A lonely lighthouse"], ["explores", "guards", "discovers", "builds", "awaits"], ["an abandoned garden on the moon", "a city on a whale's back", "a library under the ocean", "a night train through the clouds", "the last flower on Mars"], ["soft dawn light", "neon rain", "golden dust in the air", "northern lights", "cozy lantern light"], ["cinematic scene", "fairytale atmosphere", "intricate details", "wide angle", "soft depth of field"]]);
-        prompt.value = `${choose(ideas[0])} ${choose(ideas[1])} ${choose(ideas[2])}, ${choose(ideas[3])}, ${choose(ideas[4])}`;
+      const rouletteIdeas = {
+        ru: [["Маленький робот", "Уставший космонавт", "Смелая лисичка", "Крошечный дракон", "Одинокий маяк"], ["исследует", "охраняет", "находит", "строит", "ждёт"], ["заброшенный сад на Луне", "город на спине кита", "библиотеку под океаном", "ночной поезд сквозь облака", "последний цветок на Марсе"], ["мягкий свет рассвета", "неоновый дождь", "золотая пыль в воздухе", "северное сияние", "уютный свет фонарей"], ["сказочная атмосфера", "таинственное настроение", "игривое настроение", "мечтательная атмосфера", "ощущение приключения"]],
+        en: [["A little robot", "A tired astronaut", "A brave fox", "A tiny dragon", "A lonely lighthouse"], ["explores", "guards", "discovers", "builds", "awaits"], ["an abandoned garden on the moon", "a city on a whale's back", "a library under the ocean", "a night train through the clouds", "the last flower on Mars"], ["soft dawn light", "neon rain", "golden dust in the air", "northern lights", "cozy lantern light"], ["fairytale atmosphere", "mysterious mood", "playful mood", "dreamy atmosphere", "a sense of adventure"]],
+      };
+      let rouletteSelection = null;
+      function renderRoulette() {
+        if (!rouletteSelection) return;
+        const parts = message(rouletteIdeas.ru, rouletteIdeas.en).map((items, i) => items[rouletteSelection.indices[i]]);
+        $('#roulette-preview').textContent = `${parts[0]} ${parts[1]} ${parts[2]}, ${parts[3]}, ${parts[4]}`;
+        $('#roulette-style').textContent = message('Стиль: ', 'Style: ') + rouletteSelection.style.textContent;
+      }
+      $('#idea-roulette').onclick = () => {
+        rouletteSelection = {
+          indices: rouletteIdeas.ru.map((items) => Math.floor(Math.random() * items.length)),
+          style: styles[Math.floor(Math.random() * styles.length)],
+        };
+        renderRoulette();
+        $('#roulette-result').hidden = false;
+      };
+      $('#roulette-apply').onclick = () => {
+        if (!rouletteSelection) return;
+        const idea = $('#roulette-preview').textContent;
+        if (prompt.value.trim() && prompt.value !== idea &&
+            !confirm(message('Заменить текущее описание и стиль идеей из рулетки?', 'Replace the current description and style with this roulette idea?'))) return;
+        prompt.value = idea;
+        style = pick(styles, rouletteSelection.style);
         syncCount();
         prompt.focus();
-        toast("Идея готова — можно изменить её перед генерацией");
+        toast('Идея готова — можно изменить её перед генерацией');
       };
+      document.addEventListener('languagechange:app', renderRoulette);
       $('#studio-form').onsubmit = (e) => { e.preventDefault(); createScene(); };
       $$('[data-collection]').forEach((button) => {
         button.onclick = () => {
