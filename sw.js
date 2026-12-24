@@ -1,5 +1,5 @@
-const CACHE = 'ii-bot-v1';
-const SHELL = ['/', '/manifest.webmanifest', '/icon.svg'];
+const CACHE = 'ii-bot-v3';
+const SHELL = ['/', '/manifest.webmanifest', '/icon.svg', '/tools/core.js', '/tools/ui.js', '/tools/i18n.js'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)));
@@ -20,6 +20,7 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.startsWith('/api/')) return;
   event.respondWith(
     fetch(event.request)
-      .catch(async () => (await caches.match(event.request)) || (await caches.match('/')))
+      .catch(async () => (await caches.match(event.request)) ||
+        (event.request.mode === 'navigate' ? await caches.match('/') : Response.error()))
   );
 });

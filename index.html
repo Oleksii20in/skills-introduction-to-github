@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>ИИ БОТ №1 — Творческая вселенная</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g'%3E%3Cstop stop-color='%23b79cff'/%3E%3Cstop offset='1' stop-color='%2379ead7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%23090a12'/%3E%3Ccircle cx='32' cy='32' r='14' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <style>
     @property --angle{syntax:"<angle>";inherits:false;initial-value:0deg}
     :root{
@@ -34,7 +34,7 @@
     .topbar{height:84px;display:flex;align-items:center;justify-content:space-between}
     .brand{display:flex;align-items:center;gap:11px;font:800 13px var(--display);letter-spacing:.1em}
     .brand-mark{width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:linear-gradient(135deg,rgba(183,156,255,.24),rgba(121,234,215,.12))}
-    .brand-mark i{width:11px;height:11px;border-radius:50%;background:var(--violet);box-shadow:0 0 14px var(--violet),14px 0 0 -3px var(--cyan),-14px 0 0 -3px #ff86bd}
+    .brand-mark img{width:100%;height:100%;border-radius:13px}
     .status-chip{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:99px;background:rgba(255,255,255,.025);color:#b6b6c5;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
     .status-chip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--muted)}
     .status-chip[data-state="live"]::before{background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
@@ -175,6 +175,16 @@
     @keyframes stageIn{from{opacity:0;transform:scale(.96)}}
     .stage-focus-tools{position:fixed;z-index:101}
     .canvas-shortcuts{position:absolute;left:14px;top:14px;z-index:3;display:flex;gap:6px}.canvas-shortcuts span{padding:5px 8px;border:1px solid rgba(255,255,255,.12);border-radius:8px;background:rgba(8,9,16,.64);color:#b9b9c8;font-size:9px;letter-spacing:.06em}
+    .tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .tool-panel{padding:24px;border:1px solid var(--line);border-radius:26px;background:var(--glass);min-width:0}
+    .tool-panel h3{margin:0 0 8px}.tool-panel p,.tool-help{color:var(--muted);font-size:13px}
+    .tool-form{display:grid;gap:12px}.tool-form[hidden]{display:none}.tool-form label{display:grid;gap:5px;font-weight:700;font-size:12px}
+    .tool-form input,.tool-form select,.tool-form textarea{width:100%;min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:#11111e;color:var(--ink);font:inherit}
+    .tool-form textarea{height:100px;resize:vertical}.tool-form :focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+    .tool-actions{display:flex;gap:8px;flex-wrap:wrap}.tool-status{min-height:1.5em;color:var(--cyan);font-size:13px;overflow-wrap:anywhere}
+    .tool-list{display:grid;gap:8px;margin:12px 0}.tool-item{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .tool-item span{overflow-wrap:anywhere}.tool-item div{display:flex;gap:6px}
+    @media(max-width:620px){.tool-grid{grid-template-columns:1fr}.tool-panel{padding:16px}.tool-item{align-items:flex-start;flex-direction:column}}
 
     @media(max-width:900px){.hero{grid-template-columns:1fr .8fr}.orbital{height:420px}.model-grid{grid-template-columns:repeat(2,1fr)}.studio{grid-template-columns:1fr}.city-grid{grid-template-columns:repeat(2,1fr)}.history-grid,.favorite-grid{grid-template-columns:repeat(2,1fr)}.session-bar{grid-template-columns:1.2fr repeat(3,auto)}}
     @media(max-width:620px){.shell{width:calc(100% - 28px)}.topbar{height:68px}.session-bar{grid-template-columns:1fr 1fr 1fr;margin-top:0}.session-bar strong{grid-column:1/-1;text-align:center;padding:4px}.session-metric{min-width:0;border-left:0;border-top:1px solid var(--line)}.session-metric:nth-of-type(4){display:none}.challenge{grid-template-columns:auto 1fr;margin:28px 0 -28px}.challenge button{grid-column:1/-1;width:100%}.hero{min-height:auto;padding:40px 0 60px;grid-template-columns:1fr}.orbital{display:none}.hero-copy{font-size:15px}.hero-actions .button{flex:1}.section{padding-top:72px}.section-heading{align-items:start;flex-direction:column}.section-heading p{text-align:left}.model-grid{grid-template-columns:1fr 1fr}.model{min-height:140px;padding:15px}.model strong{font-size:14px}.studio-panel{padding:16px}.create-bar{align-items:stretch;flex-direction:column}.create-bar .button{width:100%}.city-grid,.history-grid,.favorite-grid{grid-template-columns:1fr}.glass-card{min-height:auto}.reply{flex-direction:column;align-items:stretch}.dock-wrap{bottom:10px}.dock{width:calc(100% - 20px)}.nav-btn{flex:1;width:auto}.canvas.stage-focus{inset:8px;border-radius:18px}.collection-tabs{width:100%}.collection-tabs button{flex:1}}
@@ -184,8 +194,9 @@
 <body>
   <canvas id="stars" aria-hidden="true"></canvas>
   <header class="topbar shell">
-    <a class="brand" href="#top" aria-label="ИИ БОТ №1, на главную"><span class="brand-mark"><i></i></span><span>ИИ БОТ №1</span></a>
+    <a class="brand" href="#top" aria-label="O.p — ИИ БОТ №1, на главную"><span class="brand-mark"><img src="/icon.svg" alt="" width="42" height="42"></span><span>ИИ БОТ №1</span></a>
     <div class="top-actions">
+      <button class="button alt small" id="language-toggle" type="button" aria-label="Switch interface language">EN</button>
       <button class="sound-button" id="sound-toggle" type="button" aria-label="Включить фоновую мелодию" aria-pressed="false" title="Фоновая мелодия">♪</button>
       <div class="status-chip" id="status" data-state="checking">Проверка ядра…</div>
     </div>
@@ -203,7 +214,7 @@
         <div class="kicker">Idea engine</div>
         <h1 id="hero-title">Создай<span>свой мир</span></h1>
         <p class="hero-copy">Опишите сцену словами — шесть лучших моделей генерации превратят её в изображение за несколько секунд.</p>
-        <div class="hero-actions"><a class="button" href="#create">Войти в мастерскую <span aria-hidden="true">↗</span></a><a class="button alt" href="#models">Выбрать модель</a></div>
+        <div class="hero-actions"><a class="button" href="#create">Войти в мастерскую <span aria-hidden="true">↗</span></a><a class="button alt" href="#models">Выбрать модель</a><a class="button alt" href="#tools">Инструменты</a></div>
       </div>
       <div class="orbital" aria-hidden="true">
         <div class="planet"></div>
@@ -282,6 +293,46 @@
       </div>
     </section>
 
+    <section class="section shell" id="tools" aria-labelledby="tools-title">
+      <div class="section-heading"><h2 id="tools-title">Мастерская инструментов</h2><p>Создавайте шаблоны, переводите идеи и переносите их в мастерскую без автоматической генерации.</p></div>
+      <div class="tool-grid">
+        <div class="tool-panel">
+          <h3>Инструменты</h3>
+          <p>Выберите готовый инструмент или создайте свой. Ваши инструменты хранятся только в этом браузере.</p>
+          <div class="tool-list" id="tool-list"></div>
+          <form class="tool-form" id="tool-run" hidden>
+            <h3 id="tool-run-title"></h3>
+            <div class="tool-form" id="tool-fields"></div>
+            <button class="button small" type="submit">Подготовить описание</button>
+          </form>
+          <details>
+            <summary>Создать свой инструмент</summary>
+            <form class="tool-form" id="tool-builder">
+              <label>Название<input name="name" maxlength="60" required></label>
+              <label>Мастерская<select name="mode"><option value="world">Мир ИИ</option><option value="manga">Манга</option><option value="merch">Мерч</option></select></label>
+              <label>Поля через запятую<input name="fields" maxlength="163" placeholder="Герой, место, настроение" required></label>
+              <label>Шаблон<textarea name="template" maxlength="400" placeholder="Герой {1} в месте {2}, настроение {3}" required></textarea></label>
+              <p class="tool-help">Номера в фигурных скобках соответствуют полям по порядку. Используйте каждое поле.</p>
+              <button class="button alt small" type="submit">Сохранить инструмент</button>
+            </form>
+          </details>
+          <p class="tool-status" id="tool-status" role="status" aria-live="polite"></p>
+        </div>
+        <div class="tool-panel">
+          <h3>Переводчик</h3>
+          <p>Текст отправляется в AI Gateway для перевода; запрос может быть платным. Не отправляйте секреты или личные данные.</p>
+          <form class="tool-form" id="translate-form">
+            <label>Текст<textarea name="text" maxlength="2000" required></textarea></label>
+            <label>Перевести на<select name="target"><option value="en">English</option><option value="ru">Русский</option><option value="uk">Українська</option><option value="es">Español</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="ja">日本語</option></select></label>
+            <div class="tool-actions"><button class="button small" type="submit">Перевести</button><button class="button alt small" id="translate-from-prompt" type="button">Взять описание</button></div>
+            <label>Перевод<textarea id="translation-result" readonly></textarea></label>
+            <button class="button alt small" id="translation-apply" type="button">В мастерскую</button>
+          </form>
+          <p class="tool-status" id="translation-status" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
     <section class="section shell" id="city" aria-labelledby="city-title">
       <div class="section-heading"><h2 id="city-title">Город ИИ</h2><p>Жители вселенной подскажут, как сделать описание сильнее. Совет можно сразу добавить в промпт.</p></div>
       <div class="city-grid">
@@ -309,7 +360,7 @@
     </section>
   </main>
 
-  <footer>ИИ БОТ №1 · ТВОРЧЕСКАЯ ВСЕЛЕННАЯ</footer>
+  <footer>O.p · ИИ БОТ №1 · ТВОРЧЕСКАЯ ВСЕЛЕННАЯ</footer>
   <nav class="dock-wrap" aria-label="Разделы"><div class="dock">
     <button class="nav-btn active" type="button" data-target="top">Главная</button>
     <button class="nav-btn" type="button" data-target="models">Модели</button>
@@ -775,5 +826,6 @@
       addEventListener('resize', resize); resize(); draw();
     })();
   </script>
+  <script type="module" src="/tools/ui.js"></script>
 </body>
 </html>
